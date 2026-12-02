@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071b2b">
+<meta name="description" content="NABD AI - منصتك الصحية الذكية، مع محاكي العلاج MedSim للأطباء">
+<title>NABD AI | نبض</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE calm, caring health platform with an exact clinical room inside it
+   IDEA a night-shift hospital: a public lobby (NABD) and a doctors' station (MedSim) under one pulse
+   PICTURE the pulse badge in the lobby; four organ dials with swinging needles at the doctors' station
+   COLOUR deep night teal #071b2b ground, teal #42e0c1 actions, mint figures, amber/red only for clinical status
+   TYPE IBM Plex Sans Arabic 700 titles, 400/500 text; Latin drug names in the same family
+   LAYOUT side nav + content; MedSim: dials row, patient card beside plan + alerts; phone: everything stacks */
+:root{color-scheme:dark;--bg:#071b2b;--panel:#0d293c;--line:#21465a;--teal:#42e0c1;--mint:#a1f5df;--text:#effaf8;--muted:#9ab6c2;--gold:#f5ca78;--red:#ff8b8b;--ink:#effaf8;--mute:#9ab6c2;--soft:#0a2234;--card:#0d293c;--pr:#42e0c1;--ok:#4cc38a;--warn:#f2b34a;--bad:#ff6670;--badS:#c1121f}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;background:#071b2b}
+body{margin:0;background:radial-gradient(circle at 85% 0%,#16465a 0,transparent 34%),linear-gradient(140deg,#061725,#092337 60%,#071b2b);background-color:#071b2b;color:var(--text);font:16px/1.6 'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;min-height:100vh;overflow-x:clip}
+[hidden]{display:none!important}
+h1,h2,h3,h4,p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #42e0c199;outline-offset:2px}
+.lt{direction:ltr;unicode-bidi:isolate}
+/* ---------- shell (NABD) ---------- */
+.app{max-width:1240px;margin:auto;padding:22px}
+.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,var(--teal),#1b9eae);display:grid;place-items:center;color:#05202b;font-size:26px;font-weight:700;box-shadow:0 8px 28px #42e0c133}
+.brand h1{font-size:22px;letter-spacing:1px;line-height:1.3}
+.brand h1 span{color:var(--teal)}
+.brand small{color:var(--muted);font-size:13px}
+.top-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pill,.btn{min-height:44px;border:1px solid var(--line);background:#123348;color:var(--text);border-radius:13px;padding:8px 14px;font-size:15px}
+.pill{display:inline-flex;align-items:center}
+.btn.primary{background:linear-gradient(120deg,#42e0c1,#7ce8d1);color:#06232e;border:0;font-weight:700}
+.btn.sec{border-color:#42e0c170;color:var(--mint);font-weight:600}
+.btn.stop{background:var(--badS);color:#fff}
+.btn:hover,.pill:hover{filter:brightness(1.13)}
+.eng{min-height:44px;border-radius:99px;border:1px solid #42e0c155;background:#0b2a3d;color:var(--text);padding:0 14px;display:flex;align-items:center;gap:8px;font-size:14px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--warn);flex:none}
+.eng.on .dot,.estat.on .dot{background:#4cd690}
+.hero{display:grid;grid-template-columns:1.5fr .8fr;gap:18px;margin-bottom:18px}
+.hero-main,.hero-side,.card{background:linear-gradient(145deg,#103148ed,#0b2639f2);border:1px solid #285066;border-radius:24px;padding:24px;box-shadow:0 18px 50px #0002}
+.eyebrow{color:var(--teal);font-size:13px;font-weight:700}
+.hero h2{font-size:clamp(28px,4vw,42px);line-height:1.35;margin:10px 0;text-wrap:balance}
+.hero h2 span{color:var(--teal)}
+.hero p{color:var(--muted);line-height:1.9;max-width:650px;margin-bottom:16px}
+.cta{display:flex;flex-wrap:wrap;gap:8px}
+.hero-side{display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(circle at 50% 20%,#1a5961,#0c2b40 70%)}
+.pulse{width:112px;height:112px;border-radius:50%;border:1px solid #42e0c177;display:grid;place-items:center;margin:10px auto;background:#42e0c114;box-shadow:0 0 0 14px #42e0c10c,0 0 0 28px #42e0c108;font-size:46px;color:var(--teal)}
+.hero-side strong{font-size:19px;text-align:center}
+.hero-side small{text-align:center;color:var(--muted);line-height:1.8}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px}
+.stat{padding:12px;background:#071e30;border:1px solid #1d4357;border-radius:15px}
+.stat b{display:block;color:var(--mint);font-size:20px}
+.stat span{font-size:13px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px}
+.nav{background:#0b2639;border:1px solid var(--line);border-radius:22px;padding:12px;height:max-content;position:sticky;top:14px}
+.nav button{width:100%;min-height:44px;text-align:start;border:0;background:transparent;color:var(--muted);padding:10px 14px;border-radius:13px;margin:2px 0}
+.nav button.active,.nav button:hover{background:#164459;color:var(--mint)}
+.nav .navtitle{padding:8px 12px 2px;color:#7aa3b3;font-size:13px}
+.content{container-type:inline-size}
+.section{display:none}
+.section.active{display:block}
+.section-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin:0 0 14px}
+.section-head>div{flex:1 1 260px}
+.section-head h2{font-size:23px}
+.section-head p{margin:5px 0;color:var(--muted);font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card h3{margin:0 0 8px;font-size:18px}
+.card p{color:var(--muted);line-height:1.8;font-size:15px}
+.feature{display:flex;gap:14px;align-items:flex-start}
+.feature.wide{grid-column:1/-1;border-color:#42e0c155}
+.feature .btn{margin-top:10px}
+.ico{width:44px;height:44px;flex:none;border-radius:14px;background:#1b4b5c;color:var(--teal);display:grid;place-items:center;font-size:22px}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:7px;margin:10px 0}
+.field label,.field>span{font-size:13px;color:var(--muted)}
+input,select,textarea{width:100%;min-height:44px;padding:10px 13px;border:1px solid #31576a;border-radius:12px;background:#071f30;color:var(--text);outline:none;font-size:16px}
+input:focus,select:focus,textarea:focus{border-color:var(--teal)}
+input::placeholder,textarea::placeholder{color:#7d9aa7}
+textarea{min-height:90px;resize:vertical}
+input[type=checkbox]{width:18px;height:18px;min-height:0;padding:0;accent-color:var(--teal);flex:none}
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.check{display:flex;gap:8px;align-items:center;padding:11px;background:#092236;border:1px solid #24485b;border-radius:12px;font-size:14px;margin:4px 0}
+.notice{padding:13px 15px;border-radius:14px;background:#352d1c;border:1px solid #705b2d;color:#f9d99b;line-height:1.8;font-size:14px;margin:12px 0}
+.result{padding:16px;background:#0a2234;border:1px solid #327064;border-radius:16px;margin-top:14px;line-height:1.9}
+.result h3{color:var(--mint)}
+.quick{display:flex;flex-wrap:wrap;gap:7px}
+.quick .pill{min-height:38px;font-size:14px}
+.progress{height:9px;background:#071d2c;border-radius:10px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#25bba9,#83eed2);transition:width .4s}
+.metric{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:13px 0}
+.metric input{max-width:130px}
+.empty{color:var(--muted);font-size:13px;padding:12px 0 0}
+.footer{text-align:center;color:#7aa3b3;font-size:13px;padding:25px 0}
+.tag{flex:none;font-size:13px;color:var(--mint);border:1px solid #327064;border-radius:30px;padding:4px 10px;white-space:nowrap}
+.rem{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid #24485b;background:#092236;border-radius:12px;margin:8px 0}
+.rem b{display:block}
+.rem small{color:var(--muted);font-size:13px}
+.rem.due{border-color:#705b2d}
+.rb{color:var(--gold);font-weight:700}
+/* ---------- chat (both assistants) ---------- */
+.chatbox{height:340px;overflow:auto;background:#071f30;border:1px solid #2a4c60;border-radius:16px;padding:12px;margin:12px 0}
+.msg{width:fit-content;max-width:88%;padding:10px 13px;border-radius:14px;margin:8px 0;line-height:1.75;font-size:15px;overflow-wrap:anywhere}
+.msg.bot{background:#153b4d;margin-left:auto}
+.msg.user{background:#176b65;margin-right:auto}
+.msg.wait{color:var(--muted)}
+.msg ul,.msg ol{margin:4px 0;padding-inline-start:22px}
+.msg p{margin:4px 0}
+.msg h4{margin:8px 0 2px;font-size:15px;color:var(--mint)}
+.msg code{font-size:13px;background:#071f30;border:1px solid var(--line);border-radius:5px;padding:0 4px;direction:ltr;unicode-bidi:isolate}
+.msg .src{font-size:13px;color:var(--muted)}
+.msg .err{color:var(--red);font-size:14px}
+.cform{display:flex;gap:8px;margin-top:12px}
+.cacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cact{min-height:36px;border-radius:99px;border:1px solid #42e0c170;background:#0d293c;color:var(--mint);font-size:13px;font-weight:600;padding:2px 12px}
+/* ---------- MedSim: sign-in ---------- */
+.gate{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,400px);gap:clamp(20px,4vw,44px);align-items:center}
+.mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
+.mini .g{padding:10px}
+.mini .gr,.mini .st{display:none}
+.mini .gl b{font-size:14px}
+.lc{background:#071f30;border:1px solid #2a4c60;border-radius:18px;padding:20px;display:grid;gap:12px}
+label.f{display:grid;gap:4px;font-size:13px;font-weight:500;color:var(--muted)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:#0a2234;border-radius:12px;padding:4px}
+.tab{min-height:42px;border:0;background:transparent;border-radius:9px;font-weight:600;color:var(--muted)}
+.tab.on{background:#164459;color:var(--mint)}
+.err{color:var(--red);font-size:14px;min-height:1.2em}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.btn.demo{border:2px solid var(--teal);color:var(--mint);background:#42e0c112;min-height:52px;font-weight:700}
+.fine,.note{font-size:13px;color:var(--muted)}
+/* ---------- MedSim: board ---------- */
+#msBoard .card{padding:18px;border-radius:18px}
+.msbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px 20px;align-items:center;margin-bottom:14px}
+.doc{line-height:1.35}
+.doc b{display:block;font-size:15px}
+.doc small{color:var(--muted);font-size:13px}
+.cases{display:flex;gap:8px;overflow-x:auto;padding:2px}
+.case{flex:none;min-height:52px;border:1px solid var(--line);border-radius:12px;background:#0a2234;padding:6px 12px;text-align:start;display:grid;line-height:1.35}
+.case b{font-size:14px}
+.case small{font-size:13px;color:var(--muted)}
+.case.on{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal);background:#42e0c114}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.gz{margin-bottom:14px}
+.gh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.gh h3{margin:0}
+.aiw{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.ais{font-size:14px;color:var(--muted)}
+.gauges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.g{background:#0a2234;border:1px solid var(--line);border-radius:16px;padding:12px 14px 14px;display:grid;gap:6px;align-content:start}
+.g svg.d{display:block;width:100%;max-width:220px;height:auto;margin-inline:auto}
+.g .s{fill:none;stroke-width:18;opacity:.16;transition:opacity .4s}
+.g .s0{stroke:var(--ok)}
+.g .s1{stroke:var(--warn)}
+.g .s2{stroke:var(--bad)}
+.g[data-l="0"] .s0,.g[data-l="1"] .s1,.g[data-l="2"] .s2{opacity:1}
+.nd{transform-origin:100px 100px;transform-box:view-box;transform:rotate(-60deg);transition:transform .7s cubic-bezier(.34,1.45,.5,1)}
+.g[data-l="1"] .nd{transform:rotate(0deg)}
+.g[data-l="2"] .nd{transform:rotate(60deg)}
+.nd line{stroke:var(--ink);stroke-width:5;stroke-linecap:round}
+.nd circle{fill:var(--ink)}
+.gl{display:flex;align-items:center;gap:8px}
+.gl svg{width:22px;height:22px;flex:none;fill:currentColor;color:var(--teal)}
+.gl b{font-size:16px;margin-inline-end:auto}
+.st{font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;white-space:nowrap}
+.g[data-l="0"] .st{background:#4cc38a24;color:var(--ok)}
+.g[data-l="1"] .st{background:#f2b34a29;color:var(--warn)}
+.g[data-l="2"] .st{background:var(--badS);color:#fff}
+.g[data-l="2"]{border-color:#ff667080}
+.gr{font-size:14px;line-height:1.5;color:var(--muted);min-height:3em}
+.g[data-l="2"] .gr{color:var(--ink)}
+.aib{font-size:13px;font-weight:700;color:var(--teal);border:1px solid currentColor;border-radius:6px;padding:0 6px}
+.miss{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+.miss b{color:var(--warn)}
+.mchip{border:1px dashed var(--warn);border-radius:8px;padding:2px 10px;background:#0a2234}
+.msmain{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:14px;align-items:start}
+.plan{display:grid;gap:14px}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.ph h2,.ph h3{margin:0;font-size:18px}
+.ph span{font-size:14px;color:var(--muted)}
+.ph .tag{font-size:13px}
+.pc h3{font-size:14px;font-weight:600;color:var(--muted);margin:0 0 8px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.row3 input,.row3 select,.labs input{padding:8px 10px}
+.eg{background:#0a2234;border-radius:14px;padding:14px;margin:14px 0}
+.eh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.eh .k{font-weight:600}
+.egv{font-size:44px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:var(--mint)}
+.eh small{color:var(--muted);font-size:13px}
+.stg{margin-inline-start:auto;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;background:#0d293c;border:1px solid var(--line)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;min-height:30px;height:30px;padding:0;border:0;background:transparent;margin:10px 0 0}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:99px;background:linear-gradient(90deg,var(--bad) 0 21.7%,var(--warn) 21.7% 47.8%,var(--ok) 47.8%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-8px;border-radius:50%;background:#0d293c;border:3px solid var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+input[type=range]::-moz-range-track{height:10px;border-radius:99px;background:linear-gradient(90deg,var(--bad) 0 21.7%,var(--warn) 21.7% 47.8%,var(--ok) 47.8%)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#0d293c;border:3px solid var(--ink)}
+input[type=range]:disabled{opacity:.35}
+.rl{position:relative;height:20px;font-size:13px;color:var(--muted)}
+.rl span{position:absolute;transform:translateX(-50%)}
+.na{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:8px;min-height:32px}
+.der{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin-top:6px}
+.der small{flex-basis:100%;color:var(--muted);font-size:13px}
+.labs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.tg button{min-height:38px;border-radius:99px;border:1px solid var(--line);background:#0a2234;padding:3px 12px;font-size:14px}
+.tg button.on{background:var(--teal);border-color:var(--teal);color:#05202b;font-weight:600}
+#algs button.on{background:var(--badS);border-color:var(--badS);color:#fff}
+.srch{display:block;position:relative}
+.srch svg{position:absolute;inset-inline-start:12px;top:50%;width:18px;height:18px;transform:translateY(-50%);fill:var(--muted)}
+.srch input{padding-inline-start:40px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{min-height:40px;border:1px solid var(--line);border-radius:99px;background:#0a2234;padding:3px 12px;display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:grab}
+.chip i{font-style:normal;font-weight:700;color:var(--teal)}
+.chip small{color:var(--muted);font-size:13px}
+.chip.in{opacity:.45}
+.drop{display:grid;gap:8px;margin-top:14px;min-height:110px;border:2px dashed transparent;border-radius:12px;transition:border-color .2s,background .2s}
+.drop.over{border-color:var(--teal);background:#42e0c10f}
+.dropempty{display:grid;place-items:center;min-height:110px;border:2px dashed var(--line);border-radius:12px;color:var(--muted);font-size:15px;text-align:center;padding:12px}
+.dr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#0a2234}
+.dr[data-l="2"]{background:#2a1520;border-color:#ff667066}
+.rk{width:12px;height:12px;border-radius:50%;margin-top:8px;background:var(--ok)}
+.dr[data-l="1"] .rk{background:var(--warn)}
+.dr[data-l="2"] .rk{background:var(--bad)}
+.nm{font-weight:700;font-size:16px}
+.cl{font-size:13px;color:var(--muted)}
+.ctl{display:flex;gap:6px;align-items:start}
+.ctl button{min-height:40px;border-radius:10px;border:1px solid var(--line);background:#0d293c;font-size:13px;padding:0 10px;white-space:nowrap}
+.ctl .cur{background:#42e0c11a;border-color:#42e0c166;color:var(--mint);font-weight:600}
+.ctl .x{width:40px;padding:0;font-size:20px;line-height:1}
+.ds{grid-column:2/-1;font-size:14px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-top:4px}
+.ds b{font-size:15px}
+.ds s{color:var(--muted)}
+.ds .adj{font-size:13px;font-weight:700;color:var(--warn)}
+.ds .pend{color:var(--warn)}
+.bs{grid-column:2/-1;font-size:13px;color:var(--muted)}
+.ref{font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 7px;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+.al{border-radius:12px;padding:14px 16px;display:grid;gap:8px}
+.al+.al{margin-top:10px}
+.al.r{background:#2a1520;border:1px solid #ff667066}
+.al.y{background:#2b2615;border:1px solid #f2b34a55}
+.ah{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.ah b{font-size:16px}
+.sev{font-size:13px;font-weight:700;padding:1px 10px;border-radius:99px;background:var(--badS);color:#fff;white-space:nowrap}
+.al.y .sev{background:#f2b34a33;color:var(--warn)}
+.al p{font-size:15px;color:var(--text)}
+.af{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.swap{min-height:44px;border:0;border-radius:10px;background:var(--badS);color:#fff;font-weight:700;padding:0 16px}
+.al.y .swap{background:transparent;border:1px solid #f2b34a99;color:var(--text);font-weight:600}
+.allok{display:flex;gap:10px;align-items:center;padding:14px 16px;border-radius:12px;background:#4cc38a1a;color:var(--ok);font-weight:600}
+.aip h4{font-size:15px;margin:14px 0 6px;color:var(--mint)}
+.aip ul{margin:0;padding-inline-start:20px;display:grid;gap:4px;font-size:15px}
+.stale{color:var(--warn);font-size:14px}
+.linkb{border:0;background:none;color:var(--teal);font-weight:600;padding:0 4px;min-height:32px;text-decoration:underline}
+/* ---------- clinical drawer, modal, toast ---------- */
+.fab{position:fixed;bottom:20px;inset-inline-end:16px;z-index:30;min-height:52px;border:0;border-radius:99px;background:linear-gradient(120deg,#42e0c1,#7ce8d1);color:#06232e;font-weight:700;font-size:15px;padding:0 20px 0 16px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 26px #0008}
+.fab svg{width:22px;height:22px;fill:#06232e}
+.drawer{position:fixed;top:0;bottom:0;inset-inline-end:0;z-index:40;width:min(450px,100%);background:#0b2639;border-inline-start:1px solid var(--line);box-shadow:0 0 40px #0009;display:grid;grid-template-rows:auto minmax(0,1fr) auto;transform:translateX(-104%);visibility:hidden;transition:transform .3s ease,visibility .3s}
+.drawer.open{transform:none;visibility:visible}
+.chh{padding:14px 16px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.chh h2{font-size:19px}
+.chh p{font-size:13px;color:var(--muted);grid-column:1}
+.chh .x{grid-row:1/3;grid-column:2;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:#0d293c;font-size:22px}
+.msgs{overflow-y:auto;padding:14px 16px}
+.intro{color:var(--muted);font-size:14px;border:1px dashed var(--line);border-radius:12px;padding:12px}
+.chf{border-top:1px solid var(--line);padding:10px 14px 14px;display:grid;gap:8px}
+.qk{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.qk button{flex:none;min-height:36px;border:1px solid #42e0c155;border-radius:99px;background:#0d293c;color:var(--mint);font-size:13px;padding:3px 12px;text-align:start}
+.ci{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.ci textarea{resize:none;min-height:48px}
+.modal{position:fixed;inset:0;z-index:50;background:#020a12b3;display:grid;place-items:center;padding:16px}
+.mc{width:min(500px,100%);background:#0d293c;border:1px solid #285066;border-radius:20px;padding:22px;display:grid;gap:14px;max-height:calc(100svh - 32px);overflow-y:auto}
+.mc h2{font-size:19px}
+.mc .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+.estat{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:#0a2234;font-size:15px}
+.toast{position:fixed;bottom:88px;left:50%;transform:translate(-50%,20px);opacity:0;z-index:60;background:var(--mint);color:#06232e;font-weight:600;border-radius:10px;padding:10px 16px;font-size:14px;max-width:calc(100% - 32px);transition:opacity .25s,transform .25s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@container (max-width:860px){.msmain,.msbar{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:680px){.gate{grid-template-columns:minmax(0,1fr)}.gauges{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.g{padding:10px 12px 12px}.gl b{font-size:15px}.gr{font-size:13px}}
+@media(max-width:800px){.app{padding:14px}.hero{grid-template-columns:minmax(0,1fr)}.hero-side{min-height:210px}.layout{grid-template-columns:minmax(0,1fr)}.nav{position:static;display:flex;overflow-x:auto;gap:4px;padding:8px}.nav .navtitle{display:none}.nav button{flex:none;white-space:nowrap;width:auto;padding:10px}.cards{grid-template-columns:minmax(0,1fr)}.hero-main,.hero-side,.card{padding:18px}.top{align-items:flex-start}.top-actions .pill{display:none}}
+@media(max-width:600px){.fab span{display:none}.fab{padding:0 15px}.egv{font-size:38px}.dr{grid-template-columns:auto minmax(0,1fr)}.ctl{grid-column:2;grid-row:4}.ds,.bs{grid-column:2}.mini{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px){.formgrid,.checks{grid-template-columns:minmax(0,1fr)}.stats{gap:6px}.stat{padding:9px}.stat b{font-size:17px}.brand h1{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.nd,.drawer,.toast,.g .s,.progress i{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <div class="brand"><div class="logo" aria-hidden="true">♥</div><div><h1>NABD AI <span>| نبض</span></h1><small>منصتك الصحية الذكية</small></div></div>
+  <div class="top-actions"><span class="pill">● منصة توعوية</span><button class="eng" id="eng" type="button" title="إعدادات الذكاء الاصطناعي"><i class="dot"></i><span id="engT">جارٍ التحقق من Claude…</span></button><button class="btn" type="button" data-go="home">الرئيسية</button></div>
+</header>
+
+<section class="hero">
+  <div class="hero-main"><div class="eyebrow">صحتك تبدأ بخطوة واعية</div><h2>رعاية صحية أذكى،<br><span>وحياة أكثر توازنًا.</span></h2><p>اجمع معلوماتك الصحية اليومية، تعرّف على الأعراض بشكل توعوي، واسأل مساعدًا ذكيًا يعمل بـ Claude، ونظّم عاداتك ومواعيدك في مساحة واحدة. وللأطباء وطلاب الطب: محاكي علاج يختبر الخطة الدوائية قبل اعتمادها.</p>
+    <div class="cta"><button class="btn primary" type="button" data-go="symptoms">ابدأ بفحص الأعراض التوعوي ←</button><button class="btn sec" type="button" data-go="assistant">اسأل المساعد الذكي</button></div>
+    <div class="stats"><div class="stat"><b>7</b><span>أقسام متكاملة</span></div><div class="stat"><b>24/7</b><span>معلومات متاحة</span></div><div class="stat"><b class="lt">Claude</b><span>مساعد ذكي</span></div></div></div>
+  <div class="hero-side"><div class="pulse" aria-hidden="true">✚</div><strong>اهتم بصحتك كل يوم</strong><small>معلومات موثوقة وعادات بسيطة<br>تساعدك على اتخاذ قرارات واعية</small></div>
+</section>
+
+<div class="layout">
+<nav class="nav" aria-label="القائمة الرئيسية"><div class="navtitle">القائمة الرئيسية</div><button type="button" class="active" data-tab="home">⌂　الرئيسية</button><button type="button" data-tab="symptoms">✚　فاحص الأعراض</button><button type="button" data-tab="assistant">✦　المساعد الذكي</button><button type="button" data-tab="wellness">◉　صحتي اليومية</button><button type="button" data-tab="reminders">◷　التذكيرات</button><button type="button" data-tab="library">▤　المكتبة الصحية</button><div class="navtitle">للمختصين</div><button type="button" data-tab="medsim">℞　محاكي العلاج</button><button type="button" data-tab="about">ⓘ　عن التطبيق</button></nav>
+<main class="content">
+
+<section id="home" class="section active"><div class="section-head"><div><h2>مرحبًا بك في نبض</h2><p>كل ما تحتاجه للتوعية والعناية بصحتك في مكان واحد.</p></div><span class="tag">الإصدار التجريبي</span></div>
+<div class="cards">
+<div class="card feature"><div class="ico">✚</div><div><h3>فاحص الأعراض</h3><p>سجّل ما تشعر به لتحصل على معلومات عامة وأسئلة تساعدك على وصف الحالة لمختص صحي.</p><button class="btn" type="button" data-go="symptoms">فتح الفاحص</button></div></div>
+<div class="card feature"><div class="ico">✦</div><div><h3>المساعد الذكي</h3><p>اسأل عن النوم والتغذية والنشاط والوقاية، واحصل على إرشادات تثقيفية عامة من مساعد يعمل بـ Claude.</p><button class="btn" type="button" data-go="assistant">اسأل المساعد</button></div></div>
+<div class="card feature"><div class="ico">◉</div><div><h3>متابعة العادات</h3><p>سجّل شرب الماء والنشاط والنوم لتكوين صورة عن روتينك اليومي.</p><button class="btn" type="button" data-go="wellness">متابعة يومي</button></div></div>
+<div class="card feature"><div class="ico">◷</div><div><h3>التذكيرات</h3><p>أنشئ تذكيرات محلية للمواعيد والفحوصات والعادات التي تريد متابعتها.</p><button class="btn" type="button" data-go="reminders">إدارة التذكيرات</button></div></div>
+<div class="card feature wide"><div class="ico">℞</div><div><h3>محاكي العلاج <span class="lt">MedSim</span> · للأطباء وطلاب الطب</h3><p>أربعة مؤشرات للأعضاء تتغيّر مع كل دواء ومع وظيفة الكلى، وتنبيهات تعارض وتعديل جرعات وبدائل آمنة بنقرة، ومساعد سريري يقرأ الحالة.</p><button class="btn" type="button" data-go="medsim">فتح المحاكي</button></div></div>
+</div>
+<div class="notice">تنبيه مهم: نبض منصة توعوية وليست بديلًا عن الطبيب، ولا تقدم تشخيصًا أو وصف علاج. إذا كنت تشعر بأعراض مقلقة، أخبر شخصًا بالغًا موثوقًا واطلب المساعدة الطبية.</div></section>
+
+<section id="symptoms" class="section"><div class="section-head"><div><h2>فاحص الأعراض التوعوي</h2><p>يساعدك على تنظيم المعلومات، ولا يحدد مرضًا.</p></div><span class="tag">توعية فقط</span></div>
+<div class="card"><h3>ما الأعراض التي تلاحظها؟</h3><p>اختر كل ما ينطبق عليك، ولا تدخل اسمك أو أي معلومات تعريفية.</p><div class="checks" id="symptomChecks"></div>
+<div class="formgrid"><div class="field"><label for="duration">منذ متى بدأت؟</label><select id="duration"><option>اليوم</option><option>منذ يومين إلى ثلاثة أيام</option><option>منذ عدة أيام</option><option>أكثر من أسبوع</option><option>تتكرر من وقت لآخر</option></select></div><div class="field"><label for="impact">كيف تصف تأثيرها عليك؟</label><select id="impact"><option>خفيف</option><option>متوسط</option><option>شديد أو يزداد</option></select></div></div>
+<div class="field"><label for="extra">ملاحظة إضافية (اختياري)</label><textarea id="extra" placeholder="اكتب وصفًا عامًا دون اسم أو بيانات شخصية..."></textarea></div>
+<button class="btn primary" type="button" id="mkSum">إنشاء ملخص توعوي</button><div id="symptomResult"></div></div>
+<div class="notice">إذا كان هناك صعوبة شديدة في التنفس، ألم شديد في الصدر، فقدان للوعي، نزيف شديد أو تدهور سريع، أخبر شخصًا بالغًا فورًا واطلب خدمات الطوارئ المحلية. لا تنتظر نتيجة الموقع.</div></section>
+
+<section id="assistant" class="section"><div class="section-head"><div><h2>المساعد الصحي الذكي</h2><p>محادثة تثقيفية بإجابات إرشادية عامة.</p></div><span class="tag" id="gTag">Claude</span></div>
+<div class="card"><div class="chatbox" id="gbox"><div class="msg bot">مرحبًا! أنا مساعد نبض التوعوي. يمكنني مشاركة معلومات عامة عن العادات الصحية والوقاية. ما الموضوع الذي تريد معرفته؟</div></div>
+<div class="quick" id="gqk"><button class="pill" type="button" data-ask="كيف أحسن نومي؟">النوم</button><button class="pill" type="button" data-ask="ما أهمية شرب الماء؟">شرب الماء</button><button class="pill" type="button" data-ask="كيف أوازن غذائي؟">التغذية</button><button class="pill" type="button" data-ask="كيف أبدأ نشاطًا بدنيًا؟">النشاط</button><button class="pill" type="button" data-ask="كيف أتعامل مع التوتر قبل الامتحانات؟">التوتر</button></div>
+<form class="cform" id="gform"><input id="gin" placeholder="اكتب سؤالك الصحي العام..." autocomplete="off" aria-label="سؤالك"><button class="btn primary" type="submit" id="gsend">إرسال</button></form>
+<p class="empty" id="gnote"></p></div>
+<div class="notice">لا تكتب اسمك أو أي بيانات تعريفية. المساعد لا يشخّص ولا يصف علاجًا، وفي الحالات الطارئة اطلب خدمات الطوارئ المحلية مباشرة.</div></section>
+
+<section id="wellness" class="section"><div class="section-head"><div><h2>صحتي اليومية</h2><p>متابعة بسيطة لعاداتك لهذا اليوم، تُحفظ على هذا الجهاز.</p></div><span class="tag" id="today"></span></div>
+<div class="cards">
+<div class="card"><h3>💧 شرب الماء</h3><p>سجّل عدد أكواب الماء التي شربتها اليوم.</p><div class="metric"><label for="water">الأكواب</label><input id="water" type="number" min="0" max="30" value="0" inputmode="numeric"></div><div class="progress"><i id="waterBar"></i></div><p id="waterText">0 من 8 أكواب (هدف إرشادي قابل للتغيير)</p></div>
+<div class="card"><h3>🚶 النشاط البدني</h3><p>سجّل دقائق الحركة أو النشاط اليومي.</p><div class="metric"><label for="activity">الدقائق</label><input id="activity" type="number" min="0" max="600" value="0" inputmode="numeric"></div><div class="progress"><i id="activityBar"></i></div><p id="activityText">0 دقيقة مسجلة</p></div>
+<div class="card"><h3>🌙 النوم</h3><p>سجّل عدد ساعات النوم لملاحظة نمطك.</p><div class="metric"><label for="sleep">الساعات</label><input id="sleep" type="number" min="0" max="24" step=".5" value="0" inputmode="decimal"></div><p id="sleepText">لم يتم تسجيل النوم بعد</p></div>
+<div class="card" id="habits"><h3>✓ عادات اليوم</h3><label class="check"><input type="checkbox"> تناولت وجبات منتظمة</label><label class="check"><input type="checkbox"> أخذت استراحة من الشاشة</label><label class="check"><input type="checkbox"> خصصت وقتًا للراحة</label><p class="empty">هذه المتابعة اختيارية وليست تقييمًا طبيًا.</p></div>
+</div></section>
+
+<section id="reminders" class="section"><div class="section-head"><div><h2>التذكيرات</h2><p>أضف تذكيرًا يظهر داخل التطبيق على هذا الجهاز.</p></div></div>
+<div class="card"><div class="formgrid"><div class="field"><label for="remTitle">عنوان التذكير</label><input id="remTitle" maxlength="120" placeholder="مثال: موعد فحص دوري"></div><div class="field"><label for="remDate">التاريخ</label><input id="remDate" type="date"></div></div>
+<button class="btn primary" type="button" id="addRem">إضافة التذكير</button><div id="remList" style="margin-top:14px"></div>
+<p class="empty">ملاحظة: التذكيرات في هذه النسخة لا ترسل إشعارات خارج التطبيق ولا تستبدل نظام تذكير الأدوية من الطبيب أو الصيدلي.</p></div></section>
+
+<section id="library" class="section"><div class="section-head"><div><h2>المكتبة الصحية</h2><p>معلومات مبسطة تساعدك على بناء عادات صحية.</p></div></div><div class="cards">
+<div class="card"><div class="ico">🥗</div><h3>التغذية المتوازنة</h3><p>نوّع طعامك وضمّن الخضروات والفواكه ومصادر البروتين والحبوب، واختر الماء بانتظام. الاحتياجات تختلف من شخص لآخر.</p></div>
+<div class="card"><div class="ico">🌙</div><h3>النوم والراحة</h3><p>حافظ على وقت نوم واستيقاظ منتظم قدر الإمكان، وابتعد عن الشاشات قبل النوم إذا كانت تؤثر في راحتك.</p></div>
+<div class="card"><div class="ico">🧼</div><h3>النظافة والوقاية</h3><p>غسل اليدين بانتظام، وتهوية الأماكن، واتباع إرشادات الصحة العامة يساعد في تقليل انتقال العدوى.</p></div>
+<div class="card"><div class="ico">🧠</div><h3>الصحة النفسية</h3><p>التحدث مع شخص موثوق، وتنظيم الوقت، وأخذ فترات راحة قد تساعد على التعامل مع ضغوط الحياة اليومية.</p></div>
+<div class="card"><div class="ico">🩺</div><h3>الفحوصات الدورية</h3><p>اسأل مختصًا صحيًا عن الفحوصات المناسبة لعمرك واحتياجاتك، ولا تعتمد على الفحوصات العشوائية.</p></div>
+<div class="card"><div class="ico">🚑</div><h3>متى أطلب المساعدة؟</h3><p>اطلب مساعدة طبية عند الأعراض الشديدة أو المتفاقمة أو التي تثير قلقك، ولا تؤخر الرعاية بسبب استخدام تطبيق.</p></div>
+</div></section>
+
+<section id="medsim" class="section"><div class="section-head"><div><h2>محاكي العلاج <span class="lt">MedSim</span></h2><p>جرّب الخطة الدوائية قبل اعتمادها: أثر كل دواء وكل تغيّر في وظيفة الكلى على أربعة أعضاء.</p></div><span class="tag">للأطباء وطلاب الطب</span></div>
+
+<div class="card gate" id="msGate" hidden>
+  <div><h3>مُحاكي العلاج الذكي</h3><p>أربعة مؤشرات للأعضاء تتغيّر لحظياً مع كل دواء تضيفه ومع كل تغيّر في وظيفة الكلى، وبديل آمن بنقرة واحدة، ومساعد سريري يقرأ الحالة المعروضة. هذا القسم موجّه للمختصين الصحيين.</p><div class="mini" id="mini"></div></div>
+  <form class="lc" id="lf" novalidate>
+    <div class="tabs" role="tablist"><button type="button" class="tab on" data-m="in" role="tab">تسجيل الدخول</button><button type="button" class="tab" data-m="up" role="tab">حساب جديد</button></div>
+    <div id="upf" hidden style="display:grid;gap:12px">
+      <label class="f">اسم الطبيب<input type="text" id="lname" autocomplete="name" placeholder="د. الاسم الكامل"></label>
+      <label class="f">التخصص<select id="lspec"><option>طب باطني</option><option>أمراض القلب</option><option>أمراض الكلى</option><option>الغدد الصماء والسكري</option><option>طب الأسرة</option><option>صيدلة سريرية</option><option>طالب طب / امتياز</option><option>أخرى</option></select></label>
+      <label class="f">رقم الترخيص الطبي (اختياري)<input type="text" id="llic" placeholder="—"></label>
+    </div>
+    <label class="f">البريد الإلكتروني<input type="email" id="lem" autocomplete="email" dir="ltr" placeholder="name@hospital.org"></label>
+    <label class="f">كلمة المرور<input type="password" id="lpw" autocomplete="current-password" dir="ltr" placeholder="6 أحرف على الأقل"></label>
+    <p class="err" id="lerr" role="alert"></p>
+    <button class="btn primary" type="submit" id="lsub">دخول</button>
+    <div class="or">أو</div>
+    <button class="btn demo" type="button" id="demo">دخول سريع لحساب تجريبي (Demo Doctor)</button>
+    <p class="fine">الحسابات تُحفظ في هذا المتصفح فقط (نسخة تجريبية). لا تُدخل اسم المريض أو أي بيانات تعريفية.</p>
+  </form>
+</div>
+
+<div id="msBoard" hidden>
+  <div class="card msbar"><div class="doc"><b id="docN"></b><small id="docS"></small></div><div class="cases" id="cases"></div><div class="tools"><button class="btn" id="undo" type="button">تراجع</button><button class="btn" id="reset" type="button">إعادة الحالة</button><button class="btn" id="out" type="button">خروج</button></div></div>
+  <div class="card gz"><div class="gh"><div><h3>مؤشرات الأعضاء</h3><p class="note" id="caseT"></p></div><div class="aiw"><span class="ais" id="aiS"></span><button class="btn sec" id="aiB" type="button">مراجعة معمّقة بـ Claude</button></div></div><div class="gauges" id="gauges"></div><div class="miss" id="miss"></div></div>
+  <div class="msmain">
+    <aside class="card pc" id="pc"></aside>
+    <div class="plan">
+      <div class="card"><div class="ph"><h3>الخطة العلاجية</h3><span id="cnt"></span></div>
+        <label class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 0 1 5.6 11.2l4.6 4.6-1.4 1.4-4.6-4.6A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg><input type="text" id="q" placeholder="ابحث عن دواء بالاسم أو الفئة… (Enter للإضافة)" autocomplete="off" aria-label="بحث عن دواء"></label>
+        <div class="chips" id="sug"></div><div class="drop" id="drop"></div></div>
+      <div class="card"><div class="ph"><h3>التنبيهات والتعارضات</h3><span id="acnt"></span></div><div id="alerts"></div></div>
+      <div class="card aip" id="aiP" hidden></div>
+    </div>
+  </div>
+  <div class="notice">أداة مساعدة للقرار السريري، والقرار العلاجي النهائي يعود للطبيب المختص. القواعد المدمجة تعليمية ومختصرة ولا تغني عن المراجع الرسمية.</div>
+</div>
+</section>
+
+<section id="about" class="section"><div class="section-head"><div><h2>عن NABD AI</h2><p>تقنية أقرب إلى الإنسان، ومعلومة صحية أوضح.</p></div></div>
+<div class="card"><h3>رؤية المشروع</h3><p>يهدف نبض إلى جمع أدوات التوعية الصحية وتنظيم العادات اليومية في واجهة واحدة سهلة الاستخدام، مع التشجيع على طلب المشورة من المختصين عند الحاجة. ويضم قسمًا للمختصين هو محاكي العلاج MedSim لاختبار الخطط الدوائية على حالات تجريبية.</p>
+<h3>الذكاء الاصطناعي</h3><p>المساعد الصحي والمساعد السريري والمراجعة المعمّقة في المحاكي تعمل بنموذج Claude من Anthropic عند فتح المنصة داخل claude.ai. خارجها تعمل المنصة بردود توعوية مبرمجة ومحرك قواعد مدمج.</p>
+<h3>الخصوصية</h3><p>التذكيرات وسجل العادات وحسابات المحاكي وحالاته تُحفظ في هذا المتصفح فقط. أسئلتك للمساعدين، وبيانات الحالة التجريبية في المحاكي، تُرسل إلى Claude للإجابة عند توفره، فتجنب إدخال أي معلومات شخصية أو طبية تعريفية.</p>
+<h3>حدود النسخة الحالية</h3><p>فاحص الأعراض لا يشخص الأمراض، والمساعد يقدم معلومات تثقيفية عامة لا تغني عن المختص، والتذكيرات لا تعمل في الخلفية. محاكي العلاج أداة تعليمية بقواعد مختصرة لا تغني عن المراجع الرسمية. ربط المواعيد أو السجلات الطبية الحقيقية يتطلب خدمات آمنة ومراجعة مختصين.</p>
+<div class="notice">للطوارئ: استخدم خدمات الطوارئ المحلية مباشرة، ولا تعتمد على هذا التطبيق.</div></div></section>
+
+</main></div>
+<footer class="footer">NABD AI © 2026 — منصة توعوية تجريبية. ليست أداة تشخيص أو علاج.</footer>
+</div>
+
+<button class="fab" id="fab" type="button" aria-controls="drawer" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm4 6.5a1.5 1.5 0 1 0 0 .01zm4 0a1.5 1.5 0 1 0 0 .01zm4 0a1.5 1.5 0 1 0 0 .01z"/></svg><span>اسأل المساعد السريري</span></button>
+<aside class="drawer" id="drawer" aria-label="المساعد السريري" aria-hidden="true">
+  <div class="chh"><h2>المساعد السريري</h2><p id="chCtx"></p><button class="x" id="chX" type="button" aria-label="إغلاق">×</button></div>
+  <div class="msgs" id="msgs"><p class="intro" id="intro"></p></div>
+  <div class="chf"><div class="qk" id="qk"></div><form class="ci" id="cf"><textarea id="cq" rows="2" placeholder="اكتب سؤالك السريري…" aria-label="سؤالك السريري"></textarea><button class="btn primary" type="submit" id="cs">إرسال</button></form></div>
+</aside>
+
+<div class="modal" id="set" hidden>
+  <div class="mc" role="dialog" aria-modal="true" aria-labelledby="setT">
+    <div class="row"><h2 id="setT">إعدادات الذكاء الاصطناعي</h2><button class="btn" id="setX" type="button">إغلاق</button></div>
+    <div class="estat" id="est"><i class="dot"></i><span id="estT"></span></div>
+    <p class="note">المساعد الصحي والمساعد السريري والمراجعة المعمّقة تعمل عبر Claude مباشرة من داخل claude.ai، فلا حاجة لمفتاح API. إن لم يتوفر Claude (مثلاً عند فتح الملف خارج claude.ai) تستمر المنصة بالردود المبرمجة ومحرك القواعد المدمج.</p>
+    <label class="f">مستوى النموذج<select id="tier"><option value="quick">سريع — إجابات فورية مختصرة</option><option value="default">متوازن (موصى به)</option><option value="complex">معمّق — حالات معقدة متعددة الأمراض</option></select></label>
+    <div class="row"><button class="btn sec" id="test" type="button">اختبار الاتصال</button><span class="note" id="tres"></span></div>
+    <div class="row"><span class="note">مسح الحسابات والحالات والتذكيرات وسجل العادات من هذا المتصفح</span><button class="btn" id="wipe" type="button">مسح البيانات المحلية</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mem={};
+const st={get(k,d){try{const v=localStorage.getItem(k);return v==null?(k in mem?mem[k]:d):JSON.parse(v)}catch(e){return k in mem?mem[k]:d}},set(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){delete mem[k];try{localStorage.removeItem(k)}catch(e){}}};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2800)};
+
+/* ================= NABD ================= */
+/* ---------- navigation ---------- */
+const TABS=[...document.querySelectorAll('.section')].map(s=>s.id);
+function showTab(id,scroll=true){if(!TABS.includes(id))id='home';
+  document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===id));
+  document.querySelectorAll('.nav [data-tab]').forEach(x=>{const on=x.dataset.tab===id;x.classList.toggle('active',on);if(on){x.setAttribute('aria-current','page');if(getComputedStyle(x.parentNode).display==='flex')x.parentNode.scrollTo({left:x.offsetLeft-(x.parentNode.clientWidth-x.offsetWidth)/2})}else x.removeAttribute('aria-current')});
+  $('.hero').hidden=id!=='home';updFab();
+  if(location.hash.slice(1)!==id){try{history.replaceState(null,'','#'+id)}catch(e){}}
+  if(scroll)window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go],[data-tab]');if(g)showTab(g.dataset.go||g.dataset.tab)});
+addEventListener('hashchange',()=>showTab(location.hash.slice(1)||'home'));
+
+/* ---------- symptom checker (awareness only) ---------- */
+const symptoms=['صداع','سعال','ألم في الحلق','غثيان','تعب','دوخة','ألم في البطن','ارتفاع الحرارة','احتقان الأنف','طفح جلدي'];
+$('#symptomChecks').innerHTML=symptoms.map(s=>`<label class="check"><input type="checkbox" value="${s}"> ${s}</label>`).join('');
+$('#mkSum').addEventListener('click',()=>{const chosen=[...document.querySelectorAll('#symptomChecks input:checked')].map(x=>x.value),d=$('#duration').value,impact=$('#impact').value,extra=$('#extra').value.trim(),box=$('#symptomResult');
+  if(!chosen.length){box.innerHTML='<div class="result">يرجى اختيار عرض واحد على الأقل، أو العودة إذا لم تكن تريد تسجيل أعراض.</div>';return}
+  box.innerHTML=`<div class="result"><h3>ملخصك التوعوي</h3><b>الأعراض المحددة:</b> ${chosen.join('، ')}<br><b>المدة:</b> ${esc(d)}<br><b>التأثير حسب وصفك:</b> ${esc(impact)}${extra?'<br><b>ملاحظتك:</b> '+esc(extra):''}<hr style="border-color:#285064"><b>ما الخطوة المناسبة؟</b><p>لا يمكن تحديد سبب هذه الأعراض من خلال نموذج إلكتروني وحده، فقد تتشابه الأعراض بين حالات مختلفة. شارك هذا الملخص مع ولي أمرك أو شخص بالغ موثوق، واستشر مختصًا صحيًا، خصوصًا إذا استمرت الأعراض أو ازدادت.</p><small>هذا ملخص لتنظيم المعلومات فقط وليس تشخيصًا طبيًا.</small></div>`});
+
+/* ---------- my daily health (saved for today on this device) ---------- */
+const todayKey=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+$('#today').textContent=new Date().toLocaleDateString('ar',{weekday:'long',day:'numeric',month:'long'});
+const habitBoxes=()=>[...document.querySelectorAll('#habits input')];
+function updateWellness(keep=true){const n=id=>Math.max(0,+$('#'+id).value||0),w=n('water'),a=n('activity'),s=n('sleep');
+  $('#waterBar').style.width=Math.min(100,w/8*100)+'%';$('#waterText').textContent=`${w} من 8 أكواب (هدف إرشادي قابل للتغيير)`;
+  $('#activityBar').style.width=Math.min(100,a/30*100)+'%';$('#activityText').textContent=`${a} دقيقة مسجلة`;
+  $('#sleepText').textContent=s?`${s} ساعة نوم مسجلة`:'لم يتم تسجيل النوم بعد';
+  if(keep)st.set('nabd_well',{date:todayKey(),water:w,activity:a,sleep:s,habits:habitBoxes().map(c=>c.checked)})}
+function loadWell(){const w=st.get('nabd_well',null);if(w&&w.date===todayKey()){$('#water').value=w.water||0;$('#activity').value=w.activity||0;$('#sleep').value=w.sleep||0;habitBoxes().forEach((c,i)=>{c.checked=!!(w.habits||[])[i]})}updateWellness(false)}
+['water','activity','sleep'].forEach(id=>$('#'+id).addEventListener('input',()=>updateWellness()));
+$('#habits').addEventListener('change',()=>updateWellness());
+
+/* ---------- reminders (in-app, this device) ---------- */
+let REM=st.get('nabd_rem',[]);if(!Array.isArray(REM))REM=[];
+function renderRem(){const L=$('#remList');if(!REM.length){L.innerHTML='<p class="empty">لا توجد تذكيرات مضافة بعد.</p>';return}const t=todayKey();
+  L.innerHTML=[...REM].sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')).map(r=>{const due=r.date?(r.date<t?'فات موعده':r.date===t?'اليوم':''):'';
+    const ds=r.date?new Date(r.date+'T00:00').toLocaleDateString('ar',{weekday:'short',day:'numeric',month:'long',year:'numeric'}):'دون تاريخ';
+    return`<div class="rem${due?' due':''}"><div><b>${esc(r.title)}</b><small>${esc(ds)}${due?` · <span class="rb">${due}</span>`:''}</small></div><button type="button" class="btn" data-delrem="${esc(r.id)}" aria-label="حذف التذكير ${esc(r.title)}">حذف</button></div>`}).join('')}
+$('#addRem').addEventListener('click',()=>{const t=$('#remTitle').value.trim();if(!t){toast('اكتب عنوان التذكير أولاً');$('#remTitle').focus();return}
+  REM.push({id:Date.now().toString(36),title:t.slice(0,120),date:$('#remDate').value||''});st.set('nabd_rem',REM);$('#remTitle').value='';$('#remDate').value='';renderRem();toast('أُضيف التذكير')});
+$('#remTitle').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#addRem').click()}});
+$('#remList').addEventListener('click',e=>{const b=e.target.closest('[data-delrem]');if(!b)return;REM=REM.filter(r=>r.id!==b.dataset.delrem);st.set('nabd_rem',REM);renderRem();toast('حُذف التذكير')});
+
+/* ---------- general assistant: built-in replies when Claude is unavailable ---------- */
+const REPLIES=[[/نوم|النوم|ارقد|أرق/i,'حاول تثبيت وقت النوم والاستيقاظ، وتهيئة غرفة هادئة ومظلمة، وتقليل المنبهات والشاشات قبل النوم. إذا استمرت صعوبات النوم وأثرت في يومك فتحدث مع شخص بالغ موثوق أو مختص.'],[/ماء|الماء|شرب/i,'الماء مهم لتنظيم حرارة الجسم ووظائفه. اجعل شرب الماء عادة موزعة خلال اليوم، وتختلف الحاجة حسب الجو والنشاط والحالة الصحية.'],[/غذاء|غذائي|تغذي|الأكل|طعام/i,'التغذية المتوازنة تقوم على التنوع والاعتدال، وتشمل الخضروات والفواكه ومصادر البروتين والحبوب. لا توجد وجبة واحدة تناسب الجميع.'],[/رياضة|نشاط|حركة/i,'اختر حركة تستمتع بها وتناسب قدراتك، مثل المشي أو اللعب أو ركوب الدراجة، وابدأ تدريجيًا مع الاهتمام بالراحة والسلامة.'],[/صداع|ألم|حرارة|سعال|دوخة|غثيان/i,'لا أستطيع تحديد سبب الأعراض أو تشخيصها عبر الدردشة. أخبر شخصًا بالغًا موثوقًا واطلب رأي مختص صحي، خاصة إذا كانت الأعراض شديدة أو مستمرة أو تتفاقم.'],[/قلق|توتر|حزن|نفسي|امتحان/i,'من المفيد التحدث مع شخص تثق به، وأخذ استراحات وتنظيم المهام. إذا كان الضيق مستمرًا أو يؤثر في حياتك، اطلب دعم شخص بالغ موثوق أو مختص.']];
+const REPLY_DEFAULT='يمكنني تقديم معلومات عامة عن النوم والتغذية والنشاط والوقاية. اكتب سؤالك بوضوح. لا أقدم تشخيصًا أو علاجًا شخصيًا.';
+const NABD_SYS=`أنت "مساعد نبض" داخل منصة NABD AI للتوعية الصحية العامة. قد يكون من يسألك شاباً أو طالباً.
+- قدّم معلومات تثقيفية عامة وموثوقة عن النوم والتغذية والنشاط البدني والوقاية والصحة النفسية والعادات اليومية، بعربية فصحى بسيطة.
+- لا تشخّص ولا تصف علاجاً ولا تذكر جرعات أدوية لشخص بعينه. إن سُئلت عن أعراض فاشرح بشكل عام متى تستدعي مراجعة مختص، وشجّع على إخبار شخص بالغ موثوق ومراجعة مختص صحي.
+- عند علامات الطوارئ (صعوبة شديدة في التنفس، ألم شديد في الصدر، فقدان الوعي، نزيف شديد، تدهور سريع) ابدأ إجابتك بالحث على طلب خدمات الطوارئ المحلية فوراً.
+- إذا عبّر عن ضيق نفسي شديد أو أفكار لإيذاء نفسه فكن لطيفاً وداعماً، وشجّعه على التواصل الآن مع شخص موثوق أو خط مساعدة أو خدمات الطوارئ في بلده.
+- لا تطلب اسماً أو أي بيانات تعريفية.
+- يمكنك اقتراح أقسام المنصة عند الحاجة: فاحص الأعراض التوعوي، صحتي اليومية، التذكيرات، المكتبة الصحية.
+- اجعل الإجابة قصيرة: من 3 إلى 6 نقاط تبدأ بـ "- "، دون مقدمات.`;
+
+/* ================= MedSim ================= */
+/* ---------- reference data ---------- */
+const LAB={egfr:'eGFR / Creatinine',k:'Serum K⁺',alt:'ALT / AST',inr:'INR',a1c:'HbA1c'};
+const L2O={egfr:'kid',k:'hrt',inr:'bld',alt:'liv'};
+const ORG=[['kid','الكلى','M14.6 3.4c-3.3 0-5.3 2.4-5.5 5-.1 1.4.9 2.1.9 3.6s-1 2.2-.9 3.6c.2 2.6 2.2 5 5.5 5 3.6 0 6-3.8 6-8.6s-2.4-8.6-6-8.6zM9.5 12H6.2a1.2 1.2 0 0 0-1.2 1.2V21h2v-7h2.5z'],['liv','الكبد','M2.5 8.6C2.5 6 4.6 4.5 7.8 4.5c3.6 0 6.2 1 9.8.5 2.3-.3 3.9.9 3.9 2.7 0 4.6-4.7 9.7-10.3 11.8-.9.3-1.7-.3-1.7-1.2v-2.6c0-1-.8-1.9-1.9-2C4.8 13.4 2.5 11.2 2.5 8.6z'],['hrt','القلب / الضغط','M12 20.6C6 16.4 2.5 13 2.5 9.1 2.5 6.3 4.7 4 7.4 4c1.9 0 3.5 1 4.6 2.6C13.1 5 14.7 4 16.6 4c2.7 0 4.9 2.3 4.9 5.1 0 3.9-3.5 7.3-9.5 11.5z'],['bld','النزيف','M12 2.8c3.6 4.7 6.6 8.5 6.6 11.8a6.6 6.6 0 0 1-13.2 0C5.4 11.3 8.4 7.5 12 2.8z']];
+const ONAME=Object.fromEntries(ORG.map(o=>[o[0],o[1]]));
+const LV=['آمن','حذر','خطر'];
+const SEV={mod:'تعارض متوسط',maj:'تعارض كبير',ci:'ممنوع الجمع'};
+const COND=[['ckd','مرض كلوي مزمن'],['af','رجفان أذيني (AF)'],['t2dm','سكري نوع 2'],['htn','ارتفاع الضغط'],['hf','قصور القلب'],['cad','مرض شرياني تاجي'],['cirr','تشمّع الكبد'],['alc','تعاطي الكحول'],['pud','سوابق قرحة/نزيف هضمي'],['oa','ألم مزمن / فصال']];
+const ALG=[['pen','Penicillin'],['sulfa','Sulfonamides'],['nsaid','NSAIDs / Aspirin']];
+const F=(o,l,m,r,a)=>({o,l,m,r,a:a||null});
+const DB=[],byId={};
+const add=(id,n,c,d,t,nd,chk)=>{const x={id,n,c,d,t,nd,chk};DB.push(x);byId[id]=x};
+const has=(d,k)=>d.id===k||d.t.includes(k);
+
+const nsaidChk=p=>{const f=[];
+  if(p.egfr!=null){if(p.egfr<30)f.push(F('kid',2,`eGFR ${p.egfr}: تجنّب، خطر قصور كلوي حاد`,'KDIGO 2024 CKD','apap'));else if(p.egfr<60)f.push(F('kid',1,`eGFR ${p.egfr}: أقصر مدة وأقل جرعة مع متابعة الكرياتينين`,'KDIGO 2024 CKD','apap'))}
+  if(p.c.has('cirr')){f.push(F('kid',2,'تشمّع الكبد: خطر متلازمة كبدية كلوية ومقاومة المدرات','AASLD 2021 Ascites/HRS','apap'));f.push(F('bld',1,'تشمّع الكبد: خطر نزيف هضمي أعلى','AASLD 2021 Ascites/HRS'))}
+  if(p.c.has('hf'))f.push(F('hrt',2,'قصور القلب: احتباس سوائل وتفاقم الهبوط','ACC/AHA/HFSA 2022 HF','apap'));else if(p.c.has('htn'))f.push(F('hrt',1,'يرفع الضغط ويُضعف أثر خافضاته','ACC/AHA 2017 HTN'));
+  if(p.c.has('pud'))f.push(F('bld',2,'سوابق قرحة أو نزيف هضمي','ACG 2009 NSAID ulcer','apap'));else if(p.age>=65)f.push(F('bld',1,'العمر 65 فأكثر: لا يُستخدم مزمناً دون PPI','AGS Beers 2023'));
+  return{r:'KDIGO 2024 / Beers 2023',f}};
+add('ibu','Ibuprofen','مسكّن — NSAID','400 mg كل 6–8 ساعات',['nsaid'],['egfr'],nsaidChk);
+add('npx','Naproxen','مسكّن — NSAID','250–500 mg مرتين يومياً',['nsaid'],['egfr'],nsaidChk);
+add('dcf','Diclofenac','مسكّن — NSAID','50 mg 2–3 مرات يومياً',['nsaid'],['egfr'],p=>{const r=nsaidChk(p);if(p.c.has('cad'))r.f.push(F('hrt',2,'ممنوع مع مرض شرياني تاجي مثبت','EMA 2013 diclofenac review','apap'));return r});
+add('apap','Acetaminophen (Paracetamol)','مسكّن وخافض حرارة','500–1000 mg كل 6 ساعات (حد أقصى 4 g/يوم)',['apap'],[],p=>{const f=[];let dose,adj,basis='آمن كلوياً ولا يرفع خطر النزيف';
+  if(p.c.has('cirr')||p.c.has('alc')){dose='500 mg كل 6–8 ساعات (حد أقصى 2 g/يوم)';adj=1;basis='مرض كبدي أو كحول: سقف يومي أقل';f.push(F('liv',1,'سقف 2 g/يوم بسبب مرض الكبد','Hepatology consensus'))}
+  if(p.alt!=null&&p.alt>120)f.push(F('liv',1,`ALT ${p.alt}: ابحث عن سبب ارتفاع الإنزيمات قبل الاستخدام المنتظم`,'AASLD'));
+  return{dose,adj,basis,r:'FDA label (Acetaminophen)',f}});
+add('warf','Warfarin','مضاد تخثر — VKA','جرعة فردية حسب INR (الهدف 2–3)',['anticoag','warf'],['inr'],p=>{const f=[F('bld',1,'مضاد تخثر: راقب علامات النزيف','ACCP/CHEST')];let dose,adj;
+  if(p.inr!=null){if(p.inr>=5){f.push(F('bld',2,`INR ${p.inr} مرتفع جداً`,'ACCP/CHEST'));dose='أوقف 1–2 جرعة وأعد INR؛ Vitamin K عند خطر نزيف مرتفع';adj=1}else if(p.inr>3){f.push(F('bld',1,`INR ${p.inr} فوق الهدف`,'ACCP/CHEST'));dose='خفّض الجرعة أو أوقف جرعة واحدة وأعد INR';adj=1}else if(p.inr<2){dose='INR دون الهدف: عدّل الجرعة الأسبوعية 10–15%';adj=1}}
+  if(p.c.has('cirr'))f.push(F('bld',1,'التشمّع: INR الأساسي لا يعكس خطر النزيف بدقة','AASLD'));
+  return{dose,adj,basis:p.inr!=null?`INR الحالي ${p.inr}`:'',r:'ACCP/CHEST',f}});
+add('apix','Apixaban','مضاد تخثر — DOAC','5 mg مرتين يومياً (AF)',['anticoag','doac'],['egfr'],p=>{const f=[F('bld',1,'مضاد تخثر: راقب علامات النزيف','ESC 2024 AF')];let dose,adj,basis='';
+  if(p.scr!=null){const n=[p.age>=80,p.wt<=60,p.scr>=1.5].filter(Boolean).length;basis=`تحقّق ${n} من 3 معايير للتخفيض: \u2066Age ≥80 · Weight ≤60 kg · Scr ≥1.5 (est.)\u2069`;if(n>=2){dose='2.5 mg مرتين يومياً';adj=1}
+    if(p.crcl<15)f.push(F('kid',1,`CrCl ≈${p.crcl}: بيانات محدودة، قرار تخصصي`,'EHRA 2021 NOAC'))}
+  if(p.c.has('cirr'))f.push(F('liv',1,'تجنّب في Child-Pugh C وحذر في B','EHRA 2021 NOAC'));
+  return{dose,adj,basis,r:'FDA label (Eliquis)',f}});
+add('riva','Rivaroxaban','مضاد تخثر — DOAC','20 mg يومياً مع العشاء (AF)',['anticoag','doac'],['egfr'],p=>{const f=[F('bld',1,'مضاد تخثر: راقب علامات النزيف','ESC 2024 AF')];let dose,adj,basis='';
+  if(p.crcl!=null){basis=`CrCl ≈${p.crcl} mL/min (Cockcroft-Gault)`;if(p.crcl<15){f.push(F('bld',2,'CrCl <15: لا يُنصح به','FDA label (Xarelto)'));dose='تجنّب';adj=1}else if(p.crcl<=50){dose='15 mg يومياً مع العشاء';adj=1;f.push(F('kid',1,'CrCl 15–50: تعديل كلوي للجرعة','FDA label (Xarelto)'))}}
+  if(p.c.has('cirr'))f.push(F('liv',2,'تجنّب في Child-Pugh B/C','FDA label (Xarelto)'));
+  return{dose,adj,basis,r:'FDA label (Xarelto)',f}});
+add('dabi','Dabigatran','مضاد تخثر — DOAC','150 mg مرتين يومياً (AF)',['anticoag','doac'],['egfr'],p=>{const f=[F('bld',1,'مضاد تخثر: راقب علامات النزيف','ESC 2024 AF')];let dose,adj,basis='';
+  if(p.crcl!=null){basis=`CrCl ≈${p.crcl} mL/min؛ إطراح كلوي ~80%`;if(p.crcl<30){f.push(F('kid',2,'CrCl <30: تجنّب','EHRA 2021 NOAC',p.crcl>=15?'apix':null));dose='تجنّب';adj=1}else if(p.crcl<=50)f.push(F('kid',1,'CrCl 30–50: فكّر بـ 110 mg مرتين يومياً عند خطر نزيف مرتفع','EHRA 2021 NOAC'))}
+  if(!dose&&p.age>=80){dose='110 mg مرتين يومياً (80 سنة فأكثر)';adj=1}
+  return{dose,adj,basis,r:'EHRA 2021 NOAC',f}});
+add('enox','Enoxaparin','مضاد تخثر — LMWH','1 mg/kg كل 12 ساعة (علاجي)',['anticoag'],['egfr'],p=>{const f=[F('bld',1,'مضاد تخثر: راقب الصفائح وعلامات النزيف','ACCP/CHEST')];const m=Math.round(p.wt);let dose=`${m} mg كل 12 ساعة`,adj,basis=`1 mg/kg × ${m} kg`;
+  if(p.crcl!=null&&p.crcl<30){dose=`${m} mg مرة يومياً`;adj=1;basis+='، CrCl <30';f.push(F('kid',1,'CrCl <30: مرة يومياً بدل كل 12 ساعة','FDA label (Lovenox)'))}
+  return{dose,adj,basis,r:'FDA label (Lovenox)',f}});
+add('asa','Aspirin (low dose)','مضاد صفائح','75–100 mg يومياً',['antiplt','asa'],[],p=>{const f=[];
+  if(p.c.has('pud'))f.push(F('bld',1,'سوابق قرحة: أضف PPI','ACG 2009 NSAID ulcer'));
+  if(!p.c.has('cad')&&p.age>=60)f.push(F('bld',1,'دون مرض قلبي وعائي: لا يُبدأ للوقاية الأولية بعمر 60 فأكثر','USPSTF 2022'));
+  return{r:'ACC/AHA',f}});
+add('clop','Clopidogrel','مضاد صفائح — P2Y12','75 mg يومياً',['antiplt','clop'],[],p=>({r:'ACC/AHA',f:p.c.has('pud')?[F('bld',1,'سوابق قرحة: أضف Pantoprazole','ACG 2009 NSAID ulcer')]:[]}));
+add('met','Metformin','سكري — Biguanide','500–1000 mg مرتين يومياً',['met'],['egfr'],p=>{const f=[];let dose,adj,basis='';
+  if(p.egfr!=null){basis=`eGFR ${p.egfr}`;if(p.egfr<30){dose='إيقاف';adj=1;f.push(F('kid',2,`eGFR ${p.egfr}: ممنوع، خطر الحماض اللبني`,'KDIGO 2022 Diabetes-CKD','lina'))}else if(p.egfr<45){dose='حد أقصى 1000 mg/يوم';adj=1;f.push(F('kid',1,'eGFR 30–44: نصف الجرعة ولا يُبدأ حديثاً','KDIGO 2022 Diabetes-CKD'))}else if(p.egfr<60)basis+='، راقب eGFR كل 3–6 أشهر'}
+  if(p.c.has('cirr')||p.c.has('alc'))f.push(F('liv',1,'مرض كبدي/كحول: خطر حماض لبني، تجنّب في التشمّع غير المعاوض','FDA label (Glucophage)'));
+  return{dose,adj,basis,r:'KDIGO 2022 / FDA label',f}});
+const sglt=p=>{const f=[];let basis='';if(p.egfr!=null){if(p.egfr<20){f.push(F('kid',1,'eGFR <20: لا يُبدأ، ويُكمل إن كان مستخدماً','KDIGO 2022 Diabetes-CKD'));basis='الاستمرار حتى الغسيل إن كان مستخدماً'}else basis=p.egfr<45?'أثر سكري أضعف، والحماية الكلوية والقلبية مستمرة':'حماية كلوية وقلبية'}return{basis,r:'KDIGO 2022 Diabetes-CKD',f}};
+add('empa','Empagliflozin','سكري/كلى — SGLT2i','10 mg يومياً',['sglt2'],['egfr'],sglt);
+add('dapa','Dapagliflozin','سكري/كلى — SGLT2i','10 mg يومياً',['sglt2'],['egfr'],sglt);
+add('glim','Glimepiride','سكري — Sulfonylurea','1–4 mg يومياً مع الفطور',['su'],['egfr'],p=>{const f=[];let dose,adj;
+  if(p.egfr!=null&&p.egfr<60){dose='ابدأ 1 mg يومياً وعاير ببطء';adj=1;f.push(F('kid',1,'ضعف الكلى يرفع خطر هبوط السكر','FDA label (Amaryl)','lina'))}
+  if(p.age>=65)f.push(F(null,1,'تجنّب السلفونيل يوريا لكبار السن (هبوط سكر مطوّل)','AGS Beers 2023','lina'));
+  return{dose,adj,r:'FDA label (Amaryl)',f}});
+add('sita','Sitagliptin','سكري — DPP-4i','100 mg يومياً',[],['egfr'],p=>{const f=[];let dose,adj;if(p.egfr!=null){if(p.egfr<30){dose='25 mg يومياً';adj=1}else if(p.egfr<45){dose='50 mg يومياً';adj=1}if(adj)f.push(F('kid',1,'تعديل كلوي للجرعة','FDA label (Januvia)'))}return{dose,adj,basis:p.egfr!=null?`eGFR ${p.egfr}`:'',r:'FDA label (Januvia)',f}});
+add('lina','Linagliptin','سكري — DPP-4i','5 mg يومياً',[],[],p=>({basis:'لا يحتاج تعديلاً كلوياً، وخطر هبوط السكر منخفض',r:'FDA label (Tradjenta)',f:[]}));
+add('glar','Insulin glargine','سكري — إنسولين قاعدي','10 وحدات أو 0.1–0.2 وحدة/kg يومياً',['ins'],[],p=>{const f=[];if(p.egfr!=null&&p.egfr<30)f.push(F('kid',1,'الاحتياج للإنسولين ينخفض مع تراجع الكلى: عاير بحذر','ADA 2025 Standards'));return{dose:`ابدأ ${Math.round(.1*p.wt)}–${Math.round(.2*p.wt)} وحدة يومياً`,basis:`0.1–0.2 وحدة/kg × ${Math.round(p.wt)} kg`,r:'ADA 2025 Standards',f}});
+const kChk=(p,f,alt)=>{if(p.k==null)return;if(p.k>5.5)f.push(F('hrt',2,`K⁺ ${p.k}: فرط بوتاسيوم، أوقف مؤقتاً وأعد الفحص`,'KDIGO 2021 BP in CKD',alt));else if(p.k>5)f.push(F('hrt',1,`K⁺ ${p.k} مرتفع حدّياً: أعد الفحص خلال 1–2 أسبوع`,'KDIGO 2021 BP in CKD'))};
+add('lis','Lisinopril','خافض ضغط — ACEi','10 mg يومياً',['acei','raas'],['egfr','k'],p=>{const f=[];let dose,adj;kChk(p,f,'amlo');if(p.crcl!=null&&p.crcl<30){dose=p.crcl<10?'ابدأ 2.5 mg يومياً':'ابدأ 5 mg يومياً';adj=1;f.push(F('kid',1,'CrCl <30: جرعة بدء أقل ومتابعة الكرياتينين','FDA label (Zestril)'))}return{dose,adj,r:'FDA label (Zestril)',f}});
+add('los','Losartan','خافض ضغط — ARB','50 mg يومياً',['arb','raas'],['egfr','k'],p=>{const f=[];let dose,adj;kChk(p,f,'amlo');if(p.c.has('cirr')){dose='ابدأ 25 mg يومياً';adj=1;f.push(F('liv',1,'قصور كبدي: جرعة بدء أقل','FDA label (Cozaar)'))}return{dose,adj,r:'FDA label (Cozaar)',f}});
+add('amlo','Amlodipine','خافض ضغط — CCB','5 mg يومياً',['ccb'],[],p=>{const f=[];let dose,adj;if(p.c.has('cirr')){dose='ابدأ 2.5 mg يومياً';adj=1;f.push(F('liv',1,'قصور كبدي: جرعة بدء أقل','FDA label (Norvasc)'))}return{dose,adj,basis:'لا يحتاج تعديلاً كلوياً ولا يرفع K⁺',r:'FDA label (Norvasc)',f}});
+add('spiro','Spironolactone','مدر حافظ للبوتاسيوم — MRA','25 mg يومياً',['ksp'],['egfr','k'],p=>{const f=[];let dose,adj,r='ACC/AHA/HFSA 2022 HF';
+  if(p.c.has('cirr')){dose='100 mg يومياً مع Furosemide 40 mg (استسقاء)';r='AASLD 2021 Ascites/HRS'}
+  if(p.egfr!=null){if(p.egfr<30){f.push(F('kid',2,`eGFR ${p.egfr}: تجنّب، خطر فرط K⁺`,'ACC/AHA/HFSA 2022 HF'));dose='لا يُعطى';adj=1}else if(p.egfr<=50&&!p.c.has('cirr')){dose='12.5–25 mg يومياً أو كل يومين';adj=1;f.push(F('kid',1,'eGFR 30–50: جرعة أقل ومراقبة K⁺ خلال أسبوع','ACC/AHA/HFSA 2022 HF'))}}
+  if(p.k!=null&&p.k>5){f.push(F('hrt',2,`K⁺ ${p.k}: ممنوع مع K⁺ >5.0`,'FDA label (Aldactone)'));dose='لا يُعطى';adj=1}
+  return{dose,adj,r,f}});
+add('furo','Furosemide','مدر عروي','20–40 mg يومياً',['loop'],['k?'],p=>{const f=[];if(p.k!=null&&p.k<3.5)f.push(F('hrt',1,`K⁺ ${p.k} منخفض: خطر اضطراب نظم، عوّض البوتاسيوم`,'ACC/AHA/HFSA 2022 HF'));return{basis:p.egfr!=null&&p.egfr<30?'قد يحتاج جرعات أعلى مع eGFR <30':'',r:'ACC/AHA/HFSA 2022 HF',f}});
+add('hctz','Hydrochlorothiazide','مدر ثيازيدي','12.5–25 mg يومياً',['thz'],['egfr'],p=>({r:'ACC/AHA 2017 HTN',f:p.egfr!=null&&p.egfr<30?[F('kid',1,'eGFR <30: فعالية أقل، فكّر بـ Chlorthalidone أو مدر عروي','KDIGO 2021 BP in CKD')]:[]}));
+const livStat=(p,f)=>{if(p.alt!=null&&p.alt>120)f.push(F('liv',2,`ALT ${p.alt} (>3×ULN): لا يُبدأ قبل تقييم الكبد`,'ACC/AHA 2018 Cholesterol'));if(p.c.has('cirr'))f.push(F('liv',1,'مقبول في التشمّع المعاوض، وتجنّب في غير المعاوض','Baveno VII'))};
+add('ator','Atorvastatin','خافض دهون — Statin','10–80 mg يومياً',['statin','ator'],['alt?'],p=>{const f=[];livStat(p,f);return{basis:'لا يحتاج تعديلاً كلوياً',r:'ACC/AHA 2018 Cholesterol',f}});
+add('simv','Simvastatin','خافض دهون — Statin','20–40 mg مساءً',['statin','simv'],['alt?'],p=>{const f=[];let dose,adj;livStat(p,f);if(p.egfr!=null&&p.egfr<30){dose='ابدأ 5 mg مساءً';adj=1;f.push(F('kid',1,'eGFR <30: جرعة بدء أقل','FDA label (Zocor)'))}return{dose,adj,r:'FDA label (Zocor)',f}});
+add('prav','Pravastatin','خافض دهون — Statin','40 mg يومياً',['statin'],['alt?'],p=>{const f=[];let dose,adj;livStat(p,f);if(p.egfr!=null&&p.egfr<30){dose='ابدأ 10 mg يومياً';adj=1}return{dose,adj,basis:'لا يعتمد على CYP3A4',r:'FDA label (Pravachol)',f}});
+add('clar','Clarithromycin','مضاد حيوي — Macrolide','500 mg مرتين يومياً',['qt','clar'],['egfr'],p=>{const f=[];let dose,adj;if(p.crcl!=null&&p.crcl<30){dose='250 mg مرتين يومياً (نصف الجرعة)';adj=1;f.push(F('kid',1,'CrCl <30: نصف الجرعة','FDA label (Biaxin)'))}return{dose,adj,basis:'مثبط قوي لـ CYP3A4',r:'FDA label (Biaxin)',f}});
+add('azi','Azithromycin','مضاد حيوي — Macrolide','500 mg يومياً لمدة 3 أيام',['qt'],[],p=>({basis:'لا يحتاج تعديلاً كلوياً، وتثبيطه لـ CYP3A4 ضعيف',r:'FDA label (Zithromax)',f:[]}));
+add('amox','Amoxicillin','مضاد حيوي — Penicillin','500 mg كل 8 ساعات',['pen'],['egfr'],p=>{const f=[];let dose,adj;if(p.crcl!=null&&p.crcl<30){dose=p.crcl<10?'250–500 mg كل 24 ساعة':'250–500 mg كل 12 ساعة';adj=1;f.push(F('kid',1,'CrCl <30: تباعد الجرعات','FDA label (Amoxil)'))}return{dose,adj,r:'FDA label (Amoxil)',f}});
+add('cipro','Ciprofloxacin','مضاد حيوي — Fluoroquinolone','500 mg كل 12 ساعة',['qt','fq'],['egfr'],p=>{const f=[];let dose,adj;if(p.crcl!=null){if(p.crcl<30){dose='250–500 mg كل 18 ساعة';adj=1}else if(p.crcl<=50){dose='250–500 mg كل 12 ساعة';adj=1}if(adj)f.push(F('kid',1,'تعديل كلوي للجرعة','FDA label (Cipro)'))}return{dose,adj,r:'FDA label (Cipro)',f}});
+add('smx','Co-trimoxazole (TMP-SMX)','مضاد حيوي — Sulfonamide','800/160 mg مرتين يومياً',['sulfa','tmp'],['egfr','k?'],p=>{const f=[];let dose,adj;if(p.crcl!=null){if(p.crcl<15){dose='لا يُنصح به';adj=1;f.push(F('kid',2,'CrCl <15: لا يُنصح به','FDA label (Bactrim)'))}else if(p.crcl<=30){dose='400/80 mg مرتين يومياً (نصف الجرعة)';adj=1;f.push(F('kid',1,'CrCl 15–30: نصف الجرعة','FDA label (Bactrim)'))}}if(p.k!=null&&p.k>5)f.push(F('hrt',1,`K⁺ ${p.k}: Trimethoprim يرفع البوتاسيوم`,'FDA label (Bactrim)'));return{dose,adj,r:'FDA label (Bactrim)',f}});
+add('omep','Omeprazole','واقي معدة — PPI','20 mg يومياً قبل الفطور',['ppi','omep'],[],p=>({r:'FDA label (Prilosec)',f:[]}));
+add('panto','Pantoprazole','واقي معدة — PPI','40 mg يومياً قبل الفطور',['ppi'],[],p=>({basis:'تداخل أقل مع Clopidogrel',r:'FDA label (Protonix)',f:[]}));
+add('gaba','Gabapentin','ألم عصبي','300 mg ثلاث مرات يومياً',[],['egfr'],p=>{const f=[];let dose,adj;const c=p.crcl;if(c!=null&&c<60){adj=1;dose=c>=30?'400–1400 mg/يوم على جرعتين':c>=15?'200–700 mg/يوم جرعة واحدة':'100–300 mg/يوم';f.push(F('kid',1,'إطراح كلوي: تراكم ونعاس ودوخة','FDA label (Neurontin)'))}return{dose,adj,basis:c!=null?`CrCl ≈${c} mL/min`:'',r:'FDA label (Neurontin)',f}});
+add('tram','Tramadol','مسكّن أفيوني ضعيف','50–100 mg كل 4–6 ساعات (حد أقصى 400 mg/يوم)',['sero','tram'],['egfr'],p=>{const f=[];let dose,adj;if(p.crcl!=null&&p.crcl<30){dose='كل 12 ساعة، حد أقصى 200 mg/يوم';adj=1;f.push(F('kid',1,'CrCl <30: تباعد الجرعات','FDA label (Ultram)'))}if(p.c.has('cirr')){dose='50 mg كل 12 ساعة';adj=1;f.push(F('liv',1,'تشمّع: 50 mg كل 12 ساعة','FDA label (Ultram)'))}return{dose,adj,r:'FDA label (Ultram)',f}});
+add('sert','Sertraline','مضاد اكتئاب — SSRI','50 mg يومياً',['ssri','sero'],[],p=>{const f=[];let dose,adj;if(p.c.has('cirr')){dose='جرعة أقل أو تباعد أكبر';adj=1;f.push(F('liv',1,'قصور كبدي: جرعة أقل','FDA label (Zoloft)'))}return{dose,adj,r:'FDA label (Zoloft)',f}});
+add('dig','Digoxin','قلب — Cardiac glycoside','0.125–0.25 mg يومياً',['dig'],['egfr','k?'],p=>{const f=[];let dose,adj;if(p.egfr!=null&&p.egfr<50){dose='0.0625–0.125 mg يومياً مع قياس المستوى';adj=1;f.push(F('hrt',1,'إطراح كلوي: خطر سمّية، قِس مستوى الدواء','FDA label (Lanoxin)'))}if(p.k!=null&&p.k<3.5)f.push(F('hrt',2,`K⁺ ${p.k} منخفض: يرفع سمّية Digoxin`,'FDA label (Lanoxin)'));return{dose,adj,r:'FDA label (Lanoxin)',f}});
+add('amio','Amiodarone','مضاد اضطراب نظم','200 mg يومياً (صيانة)',['qt','amio'],['alt?'],p=>{const f=[F('liv',1,'سمّية كبدية محتملة: LFTs عند البدء وكل 6 أشهر','FDA label (Amiodarone)')];if(p.alt!=null&&p.alt>120)f.push(F('liv',2,`ALT ${p.alt} (>3×ULN): أعد تقييم الاستمرار`,'FDA label (Amiodarone)'));return{r:'FDA label (Amiodarone)',f}});
+add('prop','Propranolol','حاصر بيتا غير انتقائي','20–40 mg مرتين يومياً',['bb'],[],p=>({basis:p.c.has('cirr')?'وقاية نزيف الدوالي':'',r:p.c.has('cirr')?'Baveno VII':'FDA label (Inderal)',f:[]}));
+add('allo','Allopurinol','نقرس — XOI','ابدأ بـ 100 mg أو أقل يومياً ثم عاير',[],['egfr'],p=>{const f=[];let dose,adj;if(p.egfr!=null&&p.egfr<30){dose='ابدأ بـ 50 mg أو أقل يومياً ثم عاير ببطء';adj=1;f.push(F('kid',1,'CKD متقدم: بدء بجرعة أقل','ACR 2020 Gout'))}return{dose,adj,r:'ACR 2020 Gout',f}});
+add('pred','Prednisolone','كورتيزون','5–40 mg يومياً حسب الاستطباب',['ster'],[],p=>({r:'ADA 2025 Standards',f:p.c.has('t2dm')?[F(null,1,'يرفع سكر الدم: راقب وعدّل علاج السكري','ADA 2025 Standards')]:[]}));
+add('lact','Lactulose','اعتلال دماغي كبدي','15–30 mL 2–3 مرات يومياً',[],[],p=>({basis:'الهدف 2–3 تبرّزات طرية يومياً',r:'AASLD/EASL 2014 HE',f:[]}));
+add('rifx','Rifaximin','اعتلال دماغي كبدي','550 mg مرتين يومياً',[],[],p=>({r:'AASLD/EASL 2014 HE',f:[]}));
+add('kcl','Potassium chloride','مكمّل بوتاسيوم','20 mEq يومياً',['kplus'],['k'],p=>{const f=[];let dose,adj;if(p.k!=null&&p.k>=5){f.push(F('hrt',2,`K⁺ ${p.k}: لا يُعطى`,'FDA label (K-Tab)'));dose='لا يُعطى';adj=1}return{dose,adj,r:'FDA label (K-Tab)',f}});
+
+/* [A, B, severity, organ, level, risk, ref, which-to-swap, alternative] */
+const IX=[
+ ['anticoag','anticoag','ci','bld',2,'ازدواج مضادات التخثر، لا يُجمع إلا خلال انتقال منظّم','ACCP/CHEST'],
+ ['anticoag','nsaid','maj','bld',2,'نزيف هضمي مضاعف وتثبيط وظيفة الصفائح','EHRA 2021 NOAC','b','apap'],
+ ['anticoag','antiplt','maj','bld',2,'نزيف كبير، فقط مع استطباب واضح (دعامة أو ACS حديث)','ESC 2024 AF'],
+ ['anticoag','ssri','mod','bld',1,'SSRI يزيد خطر النزيف مع مضادات التخثر','FDA label (SSRIs)'],
+ ['warf','tmp','maj','bld',2,'يرفع INR بشدة، تجنّب أو راقب INR خلال 3–5 أيام','FDA label (Warfarin)'],
+ ['warf','amio','maj','bld',2,'يرفع INR: خفّض Warfarin 30–50% وراقب أسبوعياً','FDA label (Amiodarone)'],
+ ['warf','cipro','mod','bld',1,'قد يرفع INR، راقب خلال أيام','FDA label (Cipro)'],
+ ['warf','clar','mod','bld',1,'قد يرفع INR، راقب خلال أيام','FDA label (Biaxin)'],
+ ['nsaid','antiplt','mod','bld',1,'نزيف هضمي أعلى، وIbuprofen قد يُضعف أثر Aspirin القلبي','FDA 2006 advisory','a','apap'],
+ ['nsaid','ssri','mod','bld',1,'خطر نزيف هضمي أعلى','ACG 2009 NSAID ulcer','a','apap'],
+ ['nsaid','ster','mod','bld',1,'قرحة ونزيف هضمي','ACG 2009 NSAID ulcer','a','apap'],
+ ['nsaid','raas','mod','kid',1,'يُنقص الترشيح ويرفع K⁺ مع ACEi/ARB','KDIGO 2024 CKD','a','apap'],
+ ['acei','arb','maj','kid',2,'حصار مزدوج لـ RAAS: فرط K⁺ وقصور كلوي دون فائدة إضافية','KDIGO 2021 BP in CKD','p','amlo'],
+ ['raas','ksp','mod','hrt',1,'فرط K⁺ محتمل: K⁺ والكرياتينين خلال أسبوع','ACC/AHA/HFSA 2022 HF'],
+ ['kplus','raas','mod','hrt',1,'مكمّل K⁺ مع ACEi/ARB: راقب K⁺','FDA label (K-Tab)'],
+ ['kplus','ksp','maj','hrt',2,'مكمّل K⁺ مع مدر حافظ: فرط K⁺ خطير','FDA label (Aldactone)'],
+ ['tmp','raas','mod','hrt',1,'Trimethoprim مع ACEi/ARB: فرط K⁺، خاصة لكبار السن','FDA label (Bactrim)'],
+ ['tmp','ksp','maj','hrt',2,'Trimethoprim مع Spironolactone: فرط K⁺ خطير','FDA label (Bactrim)'],
+ ['simv','clar','ci','kid',2,'ممنوع: انحلال ربيدات وقصور كلوي حاد (CYP3A4)','FDA label (Zocor)','b','azi'],
+ ['simv','amlo','mod',null,1,'حد أقصى Simvastatin 20 mg مع Amlodipine','FDA label (Zocor)'],
+ ['simv','amio','mod',null,1,'حد أقصى Simvastatin 20 mg مع Amiodarone','FDA label (Zocor)'],
+ ['ator','clar','mod',null,1,'حد أقصى Atorvastatin 20 mg مع Clarithromycin','FDA label (Lipitor)'],
+ ['qt','qt','maj','hrt',2,'إطالة QT متراكبة: خطر Torsades، ECG و K⁺/Mg²⁺ قبل البدء','AHA/ACCF 2010 QT statement'],
+ ['dig','amio','maj','hrt',2,'Amiodarone يرفع Digoxin: خفّض الجرعة 50% وقِس المستوى','FDA label (Amiodarone)'],
+ ['dig','clar','mod','hrt',1,'Clarithromycin يرفع مستوى Digoxin (P-gp)','FDA label (Lanoxin)','b','azi'],
+ ['dig','loop','mod','hrt',1,'نقص K⁺ من المدر يرفع سمّية Digoxin','FDA label (Lanoxin)'],
+ ['tram','ssri','maj',null,2,'متلازمة السيروتونين وخفض عتبة الاختلاج','FDA label (Ultram)','a','apap'],
+ ['clop','omep','mod','hrt',1,'Omeprazole يُضعف تفعيل Clopidogrel، استخدم Pantoprazole','FDA label (Plavix)','b','panto'],
+ ['ster','fq','mod',null,1,'خطر تمزق الأوتار، أعلى بعمر 60 فأكثر','FDA label (Fluoroquinolones)'],
+ ['su','ins','mod',null,1,'هبوط سكر: خفّض السلفونيل يوريا عند بدء الإنسولين','ADA 2025 Standards'],
+ ['sglt2','loop','mod','kid',1,'نقص حجم الدم: فكّر بخفض المدر عند البدء','KDIGO 2022 Diabetes-CKD'],
+ ['bb','ins','mod',null,1,'Propranolol يحجب أعراض هبوط السكر','FDA label (Inderal)'],
+ ['bb','su','mod',null,1,'Propranolol يحجب أعراض هبوط السكر','FDA label (Inderal)']
+];
+const TIP={met:'مع الطعام لتقليل اضطراب المعدة.',apix:'لا توقفه دون استشارة، وراجع فوراً عند أي نزيف.',riva:'مع وجبة العشاء، وراجع فوراً عند أي نزيف.',dabi:'ابلع الكبسولة كاملة، وراجع عند أي نزيف.',warf:'التزم بموعد فحص INR، ولا تغيّر كمية الخضار الورقية فجأة.',ibu:'مع الطعام ولأقصر مدة ممكنة.',npx:'مع الطعام ولأقصر مدة ممكنة.',dcf:'مع الطعام ولأقصر مدة ممكنة.',apap:'لا تتجاوز الحد اليومي، وانتبه لأدوية الزكام التي تحتويه.',lis:'قد يسبب دوخة عند الوقوف، ولا تستخدم ملح الطعام البديل (بوتاسيوم).',los:'لا تستخدم ملح الطعام البديل (بوتاسيوم).',spiro:'تجنّب ملح الطعام البديل (بوتاسيوم) والموز بكميات كبيرة.',furo:'صباحاً لتجنّب التبوّل ليلاً.',glim:'مع الفطور، واحمل سكراً معك إن شعرت برجفة أو تعرّق.',glar:'في الوقت نفسه يومياً، وقِس السكر بانتظام.',ator:'أبلغ عن ألم عضلي غير مبرر.',simv:'مساءً، وأبلغ عن ألم عضلي غير مبرر.',clar:'أكمل الكورس كاملاً.',amox:'أكمل الكورس كاملاً.',cipro:'أكمل الكورس، وأبلغ عن ألم في الأوتار.',lact:'الهدف تبرّزان أو ثلاثة طرية يومياً.',prop:'لا توقفه فجأة.',empa:'اشرب ماءً كافياً، وأوقفه مؤقتاً عند القيء أو الجفاف.',dapa:'اشرب ماءً كافياً، وأوقفه مؤقتاً عند القيء أو الجفاف.'};
+const COMMON=['ibu','apap','met','apix','lis','spiro','clar','tram','empa','simv'];
+const CASES=[
+ {key:'renal',t:'قصور كلوي + سيولة',sub:'76 سنة · AF · CKD G3b',pt:{age:76,sex:'m',wt:68,egfr:38,k:4.9,alt:22,inr:null,a1c:null,c:['ckd','af','htn','oa'],al:['pen']},drugs:[{id:'apix',cur:1},{id:'lis',cur:1},{id:'furo',cur:1},{id:'ibu',cur:0}]},
+ {key:'dm',t:'سكري + ضغط',sub:'58 سنة · T2DM · HTN',pt:{age:58,sex:'f',wt:82,egfr:52,k:null,alt:30,inr:null,a1c:8.6,c:['t2dm','htn'],al:['sulfa']},drugs:[{id:'met',cur:1},{id:'glim',cur:1},{id:'lis',cur:1},{id:'los',cur:0}]},
+ {key:'liver',t:'مريض كبد',sub:'54 سنة · تشمّع + استسقاء',pt:{age:54,sex:'m',wt:74,egfr:85,k:3.9,alt:96,inr:1.6,a1c:null,c:['cirr','alc'],al:[]},drugs:[{id:'prop',cur:1},{id:'spiro',cur:1},{id:'furo',cur:1},{id:'lact',cur:1},{id:'npx',cur:0}]}
+];
+
+/* ---------- kidney maths ---------- */
+const ckdepi=(s,age,sex)=>{const f=sex==='f',k=f?.7:.9,a=f?-.241:-.302;return 142*Math.min(s/k,1)**a*Math.max(s/k,1)**-1.2*.9938**age*(f?1.012:1)};
+const scrFrom=(e,age,sex)=>{let lo=.1,hi=20;for(let i=0;i<50;i++){const m=(lo+hi)/2;if(ckdepi(m,age,sex)>e)lo=m;else hi=m}return Math.round((lo+hi)*50)/100};
+const stage=e=>e==null?'—':e>=90?'G1':e>=60?'G2':e>=45?'G3a':e>=30?'G3b':e>=15?'G4':'G5';
+function derive(pt){const p={...pt,c:new Set(pt.c),al:new Set(pt.al)};p.scr=null;p.crcl=null;if(pt.egfr!=null&&pt.age>0&&pt.wt>0){p.scr=scrFrom(pt.egfr,pt.age,pt.sex);p.crcl=Math.max(1,Math.round((140-pt.age)*pt.wt/(72*p.scr)*(pt.sex==='f'?.85:1)))}return p}
+
+/* ---------- state ---------- */
+let S={pt:null,drugs:[],caseKey:'',tier:'default',ai:null};
+let U=[],LAST=null,SMP=null,smpState='checking';
+const save=()=>st.set('ms_board',{pt:S.pt,drugs:S.drugs,caseKey:S.caseKey,tier:S.tier});
+const hash=()=>JSON.stringify([S.pt,S.drugs]);
+const snap=()=>{U.push(JSON.stringify({pt:S.pt,drugs:S.drugs}));if(U.length>40)U.shift()};
+function loadCase(k){const c=CASES.find(x=>x.key===k)||CASES[0];S.pt=JSON.parse(JSON.stringify(c.pt));S.drugs=c.drugs.map(d=>({...d}));S.caseKey=c.key;U=[];renderPatient();refresh()}
+/* ---------- rule engine ---------- */
+const DEF={kid:p=>p.egfr==null?'لا يوجد خطر كلوي ظاهر من الخطة':`لا خطر كلوي من الخطة (eGFR ${p.egfr})`,liv:()=>'لا خطر كبدي من الخطة الحالية',hrt:()=>'لا خطر قلبي أو ضغطي ظاهر',bld:()=>'لا خطر نزيف إضافي'};
+const AIK={kidney:'kid',liver:'liv',heart_bp:'hrt',bleeding_clotting:'bld'};
+function compute(pt=S.pt,list=S.drugs,withAI=true){
+  const p=derive(pt),ds=list.filter(x=>byId[x.id]).map(x=>({...x,d:byId[x.id]}));
+  const fs=[],miss={},items=[];
+  for(const x of ds){const d=x.d;let r={};try{r=d.chk(p)||{}}catch(e){r={f:[]}}
+    const need=d.nd.filter(l=>!l.endsWith('?')),mon=d.nd.filter(l=>l.endsWith('?')).map(l=>l.slice(0,-1));
+    const lack=need.filter(l=>p[l]==null),lackM=mon.filter(l=>p[l]==null);
+    for(const l of[...lack,...lackM])(miss[l]=miss[l]||[]).push(d.n);
+    let dose=r.dose||d.d,adj=!!r.adj,pend=false;
+    if(lack.length){dose=`لا تُحدَّد قبل فحص ${lack.map(l=>LAB[l]).join(' و ')}`;adj=false;pend=true}
+    for(const f of r.f||[])fs.push({...f,dr:d,x});
+    items.push({x,d,dose,adj,pend,basis:r.basis||'',ref:r.r||'',lv:0});
+  }
+  for(const x of ds)for(const[k,lab]of ALG){const hit=k==='pen'?has(x.d,'pen'):k==='sulfa'?has(x.d,'sulfa'):(has(x.d,'nsaid')||x.d.id==='asa');if(p.al.has(k)&&hit)fs.push({o:null,l:2,m:`حساسية مسجّلة: ${lab}`,r:'سجل المريض',a:has(x.d,'nsaid')?'apap':null,dr:x.d,x,alg:1})}
+  const ix=[],tw=ds.find(x=>has(x.d,'nsaid')),tr=ds.find(x=>has(x.d,'raas')),td=ds.find(x=>has(x.d,'loop')||has(x.d,'thz')),triple=!!(tw&&tr&&td);
+  for(let i=0;i<ds.length;i++)for(let j=i+1;j<ds.length;j++)for(const R of IX){let a=null,b=null;
+    if(has(ds[i].d,R[0])&&has(ds[j].d,R[1])){a=ds[i];b=ds[j]}else if(has(ds[j].d,R[0])&&has(ds[i].d,R[1])){a=ds[j];b=ds[i]}
+    if(!a||(triple&&R[0]==='nsaid'&&R[1]==='raas'))continue;
+    const tgt=R[7]==='a'?a:R[7]==='b'?b:R[7]==='p'?(!a.cur?a:b):null;
+    ix.push({a,b,sev:R[2],o:R[3],l:R[4],m:R[5],r:R[6],tgt,alt:R[8]||null});
+  }
+  if(triple)ix.push({a:tw,b:tr,c:td,sev:'maj',o:'kid',l:2,m:'الثالوث الضار (Triple whammy): NSAID + ACEi/ARB + مدر، خطر قصور كلوي حاد',r:'KDIGO 2024 CKD',tgt:tw,alt:'apap'});
+  const alerts=[...fs.map(f=>({kind:f.alg?'alg':'f',l:f.l,o:f.o,t:f.dr.n,m:f.m,r:f.r,tgt:f.x,alt:f.a,ids:[f.x.id]})),...ix.map(f=>({kind:'ix',l:f.l,o:f.o,sev:f.sev,t:[f.a,f.b,f.c].filter(Boolean).map(y=>y.d.n).join(' + '),m:f.m,r:f.r,tgt:f.tgt,alt:f.alt,ids:[f.a,f.b,f.c].filter(Boolean).map(y=>y.id)}))];
+  const G={};for(const[o]of ORG)G[o]={l:0,m:DEF[o](p),ai:false};
+  for(const a of alerts)if(a.o&&a.l>G[a.o].l)G[a.o]={l:a.l,m:`${a.t}: ${a.m}`,ai:false};
+  for(const l in miss){const o=L2O[l];if(o&&G[o].l<1)G[o]={l:1,m:`تعذّر التقييم: ${LAB[l]} غير متوفر`,ai:false}}
+  const fresh=withAI&&!!S.ai&&S.ai.h===hash();
+  if(fresh)for(const k in AIK){const g=S.ai.v.organ_gauges[k],lv={green:0,yellow:1,red:2}[g.status];if(lv>G[AIK[k]].l)G[AIK[k]]={l:lv,m:g.reason||'رفع Claude مستوى الخطورة',ai:true}}
+  for(const it of items)it.lv=Math.max(0,...alerts.filter(a=>a.ids.includes(it.x.id)).map(a=>a.l));
+  const seen=new Set(),al=alerts.filter(a=>{const k=a.t+a.m;if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>b.l-a.l);
+  return{p,items,alerts:al,G,miss:Object.entries(miss).map(([l,f])=>({l,lab:LAB[l],for:f})),fresh};
+}
+
+/* ---------- gauges ---------- */
+const pt=a=>[100+80*Math.cos(a*Math.PI/180),100-80*Math.sin(a*Math.PI/180)].map(v=>v.toFixed(2));
+const arc=(a1,a2)=>{const[x1,y1]=pt(a1),[x2,y2]=pt(a2);return`M${x1} ${y1}A80 80 0 0 1 ${x2} ${y2}`};
+const dialSVG=`<svg class="d" viewBox="0 0 200 112" aria-hidden="true"><path class="s s0" d="${arc(178,122)}"/><path class="s s1" d="${arc(118,62)}"/><path class="s s2" d="${arc(58,2)}"/><g class="nd"><line x1="100" y1="100" x2="100" y2="38"/><circle cx="100" cy="100" r="9"/></g></svg>`;
+const gaugeHTML=(o,name,ic,l)=>`<div class="g" id="g-${o}" data-l="${l}">${dialSVG}<div class="gl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ic}"/></svg><b>${name}</b><span class="st">${LV[l]}</span></div><p class="gr"></p></div>`;
+$('#gauges').innerHTML=ORG.map(([o,n,ic])=>gaugeHTML(o,n,ic,0)).join('');
+$('#mini').innerHTML=ORG.map(([o,n,ic],i)=>gaugeHTML('m'+o,n,ic,[0,1,2,0][i])).join('');
+function renderGauges(G){for(const[o]of ORG){const el=$('#g-'+o),g=G[o];el.dataset.l=g.l;el.querySelector('.st').textContent=LV[g.l];const r=el.querySelector('.gr');r.textContent=g.m;if(g.ai)r.insertAdjacentHTML('afterbegin','<span class="aib lt">Claude</span> ');el.title=g.m}}
+
+/* ---------- patient card ---------- */
+const RL=[15,30,45,60,90].map(v=>`<span style="left:calc(13px + (100% - 26px) * ${((v-5)/115).toFixed(3)})">${v}</span>`).join('');
+function renderPatient(){const p=S.pt,num=(id,lab,v,step,ph)=>`<label class="f">${lab}<input type="number" id="${id}" value="${v??''}" step="${step}" inputmode="decimal" placeholder="${ph||'غير متوفر'}"></label>`;
+  $('#pc').innerHTML=`<div class="ph"><h2>بطاقة المريض</h2><span class="tag">حالة تجريبية</span></div>
+  <div class="row3">${num('age','العمر',p.age,1,'')}<label class="f">الجنس<select id="sex"><option value="m"${p.sex==='m'?' selected':''}>ذكر</option><option value="f"${p.sex==='f'?' selected':''}>أنثى</option></select></label>${num('wt','الوزن kg',p.wt,1,'')}</div>
+  <div class="eg"><div class="eh"><span class="k lt">eGFR</span><span class="egv lt" id="egV"></span><small class="lt">mL/min/1.73m²</small><span class="stg lt" id="egS"></span></div>
+  <div dir="ltr"><input type="range" id="egfr" min="5" max="120" step="1" value="${p.egfr??60}" aria-label="eGFR"><div class="rl">${RL}</div></div>
+  <label class="na"><input type="checkbox" id="egNA"${p.egfr==null?' checked':''}> لا يوجد تحليل eGFR حديث</label>
+  <div class="der"><span>Scr ≈ <b class="lt" id="scr"></b> mg/dL</span><span>CrCl ≈ <b class="lt" id="crcl"></b> mL/min</span><small>تقدير مشتق من eGFR (CKD-EPI 2021) ومعادلة Cockcroft-Gault للأدوية التي تُعيَّر بـ CrCl</small></div></div>
+  <h3>التحاليل (اتركه فارغاً إن لم يتوفر)</h3>
+  <div class="labs">${num('k','K⁺ mEq/L',p.k,.1)}${num('alt','ALT U/L',p.alt,1)}${num('inr','INR',p.inr,.1)}${num('a1c','HbA1c %',p.a1c,.1)}</div>
+  <h3>الأمراض المزمنة</h3><div class="tg" id="conds">${COND.map(([k,n])=>`<button type="button" data-c="${k}" class="${p.c.includes(k)?'on':''}" aria-pressed="${p.c.includes(k)}">${n}</button>`).join('')}</div>
+  <h3>الحساسية الدوائية</h3><div class="tg" id="algs">${ALG.map(([k,n])=>`<button type="button" data-a="${k}" class="lt ${p.al.includes(k)?'on':''}" aria-pressed="${p.al.includes(k)}">${n}</button>`).join('')}</div>`;
+  updEgfr()}
+function updEgfr(){const e=S.pt.egfr,d=derive(S.pt);$('#egV').textContent=e==null?'—':e;$('#egS').textContent=e==null?'غير متوفر':`CKD ${stage(e)}`;$('#scr').textContent=d.scr??'—';$('#crcl').textContent=d.crcl??'—';$('#egfr').disabled=e==null}
+const numv=v=>v===''||v==null||isNaN(+v)?null:+v;
+$('#pc').addEventListener('input',e=>{const t=e.target,p=S.pt;
+  if(t.id==='egfr'){p.egfr=+t.value}
+  else if(t.id==='egNA'){p.egfr=t.checked?null:+$('#egfr').value}
+  else if(['k','alt','inr','a1c'].includes(t.id))p[t.id]=numv(t.value);
+  else if(t.id==='age'){const v=numv(t.value);if(v==null||v<18||v>110)return;p.age=v}
+  else if(t.id==='wt'){const v=numv(t.value);if(v==null||v<25||v>300)return;p.wt=v}
+  else if(t.id==='sex')p.sex=t.value;
+  else return;
+  updEgfr();refresh()});
+$('#pc').addEventListener('change',e=>{if(e.target.id==='sex'||e.target.id==='egNA'){S.pt.sex=$('#sex').value;S.pt.egfr=$('#egNA').checked?null:+$('#egfr').value;updEgfr();refresh()}});
+$('#pc').addEventListener('click',e=>{const b=e.target.closest('button[data-c],button[data-a]');if(!b)return;const arr=b.dataset.c?S.pt.c:S.pt.al,k=b.dataset.c||b.dataset.a,i=arr.indexOf(k);if(i>=0)arr.splice(i,1);else arr.push(k);b.classList.toggle('on',i<0);b.setAttribute('aria-pressed',String(i<0));refresh()});
+
+/* ---------- plan ---------- */
+function renderSug(){const q=$('#q').value.trim().toLowerCase(),on=new Set(S.drugs.map(d=>d.id));
+  const list=q?DB.filter(d=>d.n.toLowerCase().includes(q)||d.c.toLowerCase().includes(q)||d.t.some(t=>t===q)).slice(0,12):COMMON.map(id=>byId[id]);
+  $('#sug').innerHTML=list.length?list.map(d=>`<button type="button" class="chip${on.has(d.id)?' in':''}" draggable="true" data-add="${d.id}" title="${esc(d.d)}"><i>+</i><b class="lt">${esc(d.n)}</b><small>${esc(d.c.split(' — ')[1]||d.c)}</small></button>`).join(''):'<span class="note">لا نتائج في قاعدة الأدوية المدمجة</span>'}
+function addDrug(id){if(!byId[id])return;if(S.drugs.some(d=>d.id===id)){toast(`${byId[id].n} موجود على اللوحة`);return}snap();S.drugs.push({id,cur:0});toast(`أُضيف ${byId[id].n} كدواء مقترح`);refresh()}
+function renderPlan(R){const n=R.items.length;$('#cnt').textContent=n?`${n} أدوية · ${R.items.filter(i=>i.x.cur).length} حالية`:'';
+  $('#drop').innerHTML=n?R.items.map(it=>`<div class="dr" data-l="${it.lv}"><span class="rk" title="${LV[it.lv]}"></span><div><div class="nm lt">${esc(it.d.n)}</div><div class="cl">${esc(it.d.c)}</div></div>
+   <div class="ctl"><button type="button" class="${it.x.cur?'cur':''}" data-tog="${it.x.id}" title="بدّل بين دواء حالي ومقترح">${it.x.cur?'حالي':'مقترح'}</button><button type="button" class="x" data-rm="${it.x.id}" aria-label="إزالة ${esc(it.d.n)}">×</button></div>
+   <div class="ds">${it.pend?`<b class="pend">${esc(it.dose)}</b>`:`<span>الجرعة:</span><b>${esc(it.dose)}</b>${it.adj?`<span class="adj">معدّلة</span><s>${esc(it.d.d)}</s>`:''}`}${it.ref?`<span class="ref">${esc(it.ref)}</span>`:''}</div>
+   ${it.basis?`<div class="bs">${esc(it.basis)}</div>`:''}</div>`).join(''):'<div class="dropempty">اسحب دواءً إلى هنا أو انقر عليه من القائمة أعلاه</div>'}
+function renderAlerts(R){const a=R.alerts,red=a.filter(x=>x.l===2).length;$('#acnt').textContent=a.length?`${red} خطر · ${a.length-red} حذر`:'';
+  if(!a.length){$('#alerts').innerHTML='<div class="allok">✓ لا تعارضات أو مخاطر عضوية في الخطة الحالية</div>';return}
+  $('#alerts').innerHTML=a.map(x=>{const sev=x.kind==='ix'?SEV[x.sev]:x.kind==='alg'?'حساسية':x.l===2?'خطر':'حذر',org=x.o?` · ${ONAME[x.o]}`:'';
+    let act='';if(x.tgt){const alt=x.alt&&byId[x.alt];act=alt?`<button type="button" class="swap" data-sw="${x.tgt.id}" data-to="${alt.id}">${x.l===2?'استبدال ببديل آمن':'بديل أنسب'}: <span class="lt">${esc(alt.n)}</span></button>`:x.l===2?`<button type="button" class="swap" data-sw="${x.tgt.id}" data-to="">إزالة <span class="lt">${esc(byId[x.tgt.id].n)}</span></button>`:''}
+    if(!act&&x.l===2)act='<span class="note">لا بديل تلقائي: يعتمد على الاستطباب</span>';
+    return`<div class="al ${x.l===2?'r':'y'}"><div class="ah"><b class="lt">${esc(x.t)}</b><span class="sev">${sev}${org}</span></div><p>${esc(x.m)}</p><div class="af"><span class="ref">${esc(x.r)}</span>${act}</div></div>`}).join('')}
+function renderMiss(R){$('#miss').innerHTML=R.miss.length?`<b>فحوص ناقصة قبل اعتماد الخطة:</b>${R.miss.map(m=>`<span class="mchip"><span class="lt">${esc(m.lab)}</span> ← ${m.for.map(f=>`<span class="lt">${esc(f)}</span>`).join('، ')}</span>`).join('')}`:''}
+function swap(id,to){const i=S.drugs.findIndex(d=>d.id===id);if(i<0)return;snap();const from=byId[id].n;
+  if(!to){S.drugs.splice(i,1);toast(`أُزيل ${from}`)}
+  else if(S.drugs.some(d=>d.id===to)){S.drugs.splice(i,1);toast(`${byId[to].n} موجود بالفعل، فأُزيل ${from}`)}
+  else{S.drugs[i]={id:to,cur:0};toast(`استُبدل ${from} بـ ${byId[to].n}`)}
+  refresh()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-add],[data-rm],[data-tog],[data-sw],[data-aisw]');if(!b)return;
+  if(b.dataset.add)addDrug(b.dataset.add);
+  else if(b.dataset.rm){snap();S.drugs=S.drugs.filter(d=>d.id!==b.dataset.rm);refresh()}
+  else if(b.dataset.tog){snap();const d=S.drugs.find(d=>d.id===b.dataset.tog);d.cur=d.cur?0:1;refresh()}
+  else if(b.dataset.sw!=null)swap(b.dataset.sw,b.dataset.to);
+  else if(b.dataset.aisw){const[a,c]=b.dataset.aisw.split('|');swap(a,c)}});
+$('#q').addEventListener('input',renderSug);
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){const f=$('#sug [data-add]');if(f){addDrug(f.dataset.add);$('#q').value='';renderSug()}}});
+$('#sug').addEventListener('dragstart',e=>{const c=e.target.closest('[data-add]');if(c){e.dataTransfer.setData('text/plain',c.dataset.add);e.dataTransfer.effectAllowed='copy'}});
+const drop=$('#drop');
+drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});
+drop.addEventListener('dragleave',e=>{if(!drop.contains(e.relatedTarget))drop.classList.remove('over')});
+drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');addDrug(e.dataTransfer.getData('text/plain'))});
+
+/* ---------- cases, undo ---------- */
+function renderCases(){$('#cases').innerHTML=CASES.map(c=>`<button type="button" class="case${S.caseKey===c.key?' on':''}" data-case="${c.key}"><b>${c.t}</b><small>${c.sub}</small></button>`).join('');const c=CASES.find(x=>x.key===S.caseKey);$('#caseT').textContent=c?`الحالة الحالية: ${c.t}`:'حالة معدّلة'}
+$('#cases').addEventListener('click',e=>{const b=e.target.closest('[data-case]');if(b){loadCase(b.dataset.case);toast('تم تحميل الحالة')}});
+$('#undo').addEventListener('click',()=>{const s=U.pop();if(!s){toast('لا خطوات للتراجع');return}const o=JSON.parse(s);S.pt=o.pt;S.drugs=o.drugs;renderPatient();refresh()});
+$('#reset').addEventListener('click',()=>{loadCase(S.caseKey||'renal');toast('أُعيدت الحالة لوضعها الأصلي')});
+
+/* ---------- Claude ---------- */
+const ANALYSIS_SYS=`أنت محرك دعم قرار سريري (Clinical Decision Support Engine) خلف تطبيق MedSim Board للأطباء. حلّل أثر الأدوية الحالية والمقترحة على الأعضاء والتعارضات وتعديل الجرعات لهذا المريض.
+قواعد صارمة:
+1) لا تخمّن أي جرعة عند غياب تحليل حرج؛ أدرج الفحص في missing_critical_labs واكتب في recommended_dose: "بانتظار <الفحص>".
+2) صنّف كل عضو بدقة: green آمن، yellow حذر أو يتطلب تعديل جرعة أو متابعة، red خطر مرتفع أو ممنوع.
+3) لكل red ولكل تعارض major أو contraindicated اقترح بديلاً آمناً في safe_alternatives مع المرجع (KDIGO, ADA, ACC/AHA, ESC, EHRA, AASLD, FDA label…).
+4) reason سطر واحد قصير. استخدم العربية السريرية المختصرة، وأبقِ أسماء الأدوية والفحوص والمراجع بالإنجليزية.
+5) نتائج محرك القواعد المحلي مرفقة: أكّدها أو صحّحها، وأضف ما فاتها.
+أعد JSON فقط دون أي نص قبله أو بعده، بهذا الشكل:
+{"organ_gauges":{"kidney":{"status":"green|yellow|red","reason":""},"liver":{"status":"","reason":""},"heart_bp":{"status":"","reason":""},"bleeding_clotting":{"status":"","reason":""}},"interactions":[{"drug_a":"","drug_b":"","severity":"moderate|major|contraindicated","clinical_risk":""}],"dose_adjustments":[{"drug_name":"","standard_dose":"","recommended_dose":"","adjustment_basis":""}],"safe_alternatives":[{"replaces_drug":"","drug_name":"","suggested_dose":"","why_safer":"","guideline_source":""}],"missing_critical_labs":[""]}`;
+const CHAT_SYS=`أنت "المساعد السريري" داخل تطبيق MedSim Board وتجيب طبيباً. الحالة الظاهرة على اللوحة مرفقة أدناه، فلا تطلب إعادة شرحها.
+- ابدأ بالإجابة المباشرة عن سؤال الطبيب نفسه، ثم التفاصيل اللازمة فقط.
+- أجب بالعربية السريرية بنقاط قصيرة منظمة تبدأ بـ "- " ودون مقدمات أو إطالة.
+- أبقِ أسماء الأدوية والفحوص والإرشادات (KDIGO, ADA, ACC/AHA, ESC…) بالإنجليزية، واذكر المرجع بجانب كل توصية جرعة أو بديل.
+- لا تخمّن جرعة عند غياب تحليل حرج؛ اطلب الفحص الناقص بوضوح.
+- إن طُلب شرح للمريض فاكتب بعربية بسيطة جداً دون مصطلحات.
+- ذكّر بأن القرار النهائي للطبيب المعالج عند القرارات الحرجة.`;
+const TIERS={quick:'سريع',default:'متوازن',complex:'معمّق'};
+function ctxText(){const R=LAST,p=R.p,c=COND.filter(x=>p.c.has(x[0])).map(x=>x[1]),a=ALG.filter(x=>p.al.has(x[0])).map(x=>x[1]),v=(x,u)=>x==null?'غير متوفر':`${x}${u||''}`;
+  return[`بيانات المريض (حالة تجريبية دون بيانات تعريفية):`,`- العمر ${p.age}، ${p.sex==='f'?'أنثى':'ذكر'}، الوزن ${p.wt} kg`,`- eGFR ${v(p.egfr)} (${stage(p.egfr)})، Scr ≈ ${v(p.scr,' mg/dL')}، CrCl ≈ ${v(p.crcl,' mL/min')} (تقديرات)`,`- K⁺ ${v(p.k)}، ALT ${v(p.alt)}، INR ${v(p.inr)}، HbA1c ${v(p.a1c,'%')}`,`- الأمراض: ${c.join('، ')||'لا شيء'}`,`- الحساسية: ${a.join('، ')||'لا شيء'}`,
+   `الأدوية على اللوحة:`,...(R.items.length?R.items.map(i=>`- ${i.d.n} (${i.x.cur?'حالي':'مقترح'}) — الجرعة المحسوبة: ${i.dose}`):['- لا أدوية']),
+   `تنبيهات محرك القواعد:`,...(R.alerts.length?R.alerts.map(x=>`- [${x.l===2?'خطر':'حذر'}] ${x.t}: ${x.m} (${x.r})`):['- لا تنبيهات']),
+   `فحوص ناقصة: ${R.miss.map(m=>m.lab).join('، ')||'لا شيء'}`].join('\n')}
+function normAI(v){if(typeof v==='string')v=JSON.parse(v.replace(/^```(?:json)?\s*|\s*```$/g,''));if(v&&v.value&&!v.organ_gauges)v=v.value;const g=(v&&v.organ_gauges)||{},og={};
+  for(const k in AIK){const s=g[k]||{};og[k]={status:['green','yellow','red'].includes(s.status)?s.status:'green',reason:String(s.reason||'')}}
+  const arr=k=>Array.isArray(v&&v[k])?v[k].filter(x=>x!=null):[];return{organ_gauges:og,interactions:arr('interactions'),dose_adjustments:arr('dose_adjustments'),safe_alternatives:arr('safe_alternatives'),missing_critical_labs:arr('missing_critical_labs').map(String).filter(Boolean)}}
+async function claudeJSON(prompt){if(typeof SMP.json==='function')return SMP.json(prompt,{modelTier:S.tier,cache:false});const r=await SMP(prompt,{modelTier:S.tier,cache:false});return r.text}
+const ERR={not_granted:'لم يُمنح الإذن باستخدام Claude لهذه الصفحة',sampling_disabled:'Claude غير متاح لهذا الحساب',not_declared:'الصفحة لا تملك صلاحية استخدام Claude',capability_disabled:'Claude غير متاح في هذا العرض',capability_removed:'هذا العرض لا يدعم Claude',rate_limited:'تم بلوغ حد الاستخدام مؤقتاً، حاول بعد قليل',session_expired:'انتهت الجلسة، سجّل الدخول إلى claude.ai من جديد',refused:'لم يُجب Claude عن هذا السؤال، أعد صياغته',empty_completion:'لم يُرجع Claude إجابة، جرّب سؤالاً أقصر',invalid_json:'تعذّرت قراءة نتيجة التحليل، أعد المحاولة',prompt_too_large:'السياق أطول من المسموح',cancelled:'أُوقفت الإجابة',upstream_error:'انقطاع مؤقت في الخدمة، أعد المحاولة'};
+const HIDE=new Set(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed']);
+function errMsg(e){const c=e&&e.code;if(HIDE.has(c)){SMP=null;smpState='off';renderEngine()}if(!c)console.error(e);return ERR[c]||(c?ERR.upstream_error:'خطأ غير متوقع')}
+async function runAI(){if(smpState==='checking')await smpReady;if(!SMP){openSet();return}const h=hash();$('#aiB').disabled=true;$('#aiS').textContent='Claude يراجع الخطة…';
+  try{const v=normAI(await claudeJSON(`${ANALYSIS_SYS}\n\n${ctxText()}`));S.ai={h,v,t:new Date()};$('#aiS').textContent='';refresh();toast('اكتملت مراجعة Claude')}
+  catch(e){$('#aiS').textContent='تعذّرت المراجعة: '+errMsg(e)}finally{$('#aiB').disabled=false}}
+const matchDB=s=>{s=String(s||'').toLowerCase();return DB.find(d=>d.n.toLowerCase().replace(/[()]/g,' ').split(/\s+/).filter(w=>w.length>4).some(w=>s.includes(w)))};
+function renderAI(R){const P=$('#aiP');if(!S.ai){P.hidden=true;return}P.hidden=false;const v=S.ai.v,t=S.ai.t.toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'});
+  const li=(xs,f)=>xs.length?`<ul>${xs.map(f).join('')}</ul>`:'<p class="note">لا شيء</p>';
+  P.innerHTML=`<div class="ph"><h2>مراجعة Claude المعمّقة</h2><span>${t}</span></div>${R.fresh?'':'<p class="stale">تغيّرت الخطة بعد هذه المراجعة، فلم تعد تُدمج في المؤشرات. <button type="button" class="linkb" id="aiR">أعد المراجعة</button></p>'}
+  <h4>التعارضات</h4>${li(v.interactions,x=>`<li><b class="lt">${esc(x.drug_a)} + ${esc(x.drug_b)}</b> (${esc(x.severity)}): ${esc(x.clinical_risk)}</li>`)}
+  <h4>تعديل الجرعات</h4>${li(v.dose_adjustments,x=>`<li><b class="lt">${esc(x.drug_name)}</b>: ${esc(x.recommended_dose)} <s>${esc(x.standard_dose)}</s>. ${esc(x.adjustment_basis)}</li>`)}
+  <h4>البدائل الآمنة</h4>${li(v.safe_alternatives,x=>{const a=matchDB(x.replaces_drug),b=matchDB(x.drug_name),ok=a&&b&&a.id!==b.id&&S.drugs.some(d=>d.id===a.id);return`<li><b class="lt">${esc(x.drug_name)}</b> بدل <span class="lt">${esc(x.replaces_drug)}</span>: ${esc(x.suggested_dose)}. ${esc(x.why_safer)} <span class="ref">${esc(x.guideline_source)}</span>${ok?` <button type="button" class="linkb" data-aisw="${a.id}|${b.id}">اعتماد البديل</button>`:''}</li>`})}
+  <h4>فحوص ناقصة</h4>${li(v.missing_critical_labs,x=>`<li>${esc(x)}</li>`)}`;
+  const r=$('#aiR');if(r)r.onclick=runAI}
+$('#aiB').addEventListener('click',runAI);
+
+/* ---------- chat ---------- */
+const QK=['ما أفضل بديل آمن لحالة الكلى الحالية؟','ما الفحوصات المخبرية الناقصة قبل اعتماد الخطة؟','لخّص تعليمات هذه الخطة بلغة بسيطة للمريض','ما أخطر تعارض في الخطة وكيف أتعامل معه؟'];
+$('#qk').innerHTML=QK.map(q=>`<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join('');
+const inl=s=>s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
+const md=t=>{let h='',L=null,m;const close=()=>{if(L){h+=`</${L}>`;L=null}};
+  for(const raw of esc(t).split('\n')){const l=raw.trim();
+    if((m=l.match(/^[-•*]\s+(.*)$/))){if(L!=='ul'){close();h+='<ul>';L='ul'}h+=`<li>${inl(m[1])}</li>`;continue}
+    if((m=l.match(/^\d+[.)]\s+(.*)$/))){if(L!=='ol'){close();h+='<ol>';L='ol'}h+=`<li>${inl(m[1])}</li>`;continue}
+    close();if(!l||/^([-*_])\1{2,}$/.test(l))continue;
+    if(/^\|.*\|$/.test(l)){if(!/^\|[\s:|-]+\|$/.test(l))h+=`<p>${l.slice(1,-1).split('|').map(c=>inl(c.trim())).join(' · ')}</p>`;continue}
+    h+=(m=l.match(/^#{1,4}\s+(.*)$/))?`<h4>${inl(m[1])}</h4>`:`<p>${inl(l)}</p>`}
+  close();return h};
+
+/* built-in assistant: answers the actual question from the rule engine when Claude is unavailable */
+const AR={ibu:'ايبوبروفين|ابيوبروفين|بروفين|بروفن|ibuprofen|brufen|advil',npx:'نابروكسين|نابروكسن|naproxen',dcf:'ديكلوفيناك|ديكلوفيناك|فولتارين|diclofenac|voltaren',apap:'باراسيتامول|براسيتامول|اسيتامينوفين|بنادول|تايلينول|paracetamol|acetaminophen|panadol|tylenol',warf:'وارفارين|كومادين|warfarin|coumadin',apix:'ابيكسابان|ابكسابان|اليكويس|apixaban|eliquis',riva:'ريفاروكسابان|زاريلتو|rivaroxaban|xarelto',dabi:'دابيجاتران|دابيغاتران|براداكسا|dabigatran|pradaxa',enox:'انوكسابارين|اينوكسابارين|كليكسان|enoxaparin|clexane|lovenox',asa:'اسبرين|اسبرو|aspirin',clop:'كلوبيدوجريل|كلوبيدوغريل|بلافيكس|clopidogrel|plavix',met:'ميتفورمين|متفورمين|جلوكوفاج|غلوكوفاج|metformin|glucophage',empa:'امباغليفلوزين|امباجليفلوزين|جارديانس|empagliflozin|jardiance',dapa:'داباغليفلوزين|داباجليفلوزين|فورسيجا|dapagliflozin|forxiga|farxiga',glim:'غليميبيريد|جليميبيريد|اماريل|glimepiride|amaryl',sita:'سيتاغليبتين|سيتاجليبتين|جانوفيا|sitagliptin|januvia',lina:'ليناغليبتين|ليناجليبتين|ترادجنتا|linagliptin|trajenta|tradjenta',glar:'انسولين|غلارجين|جلارجين|لانتوس|insulin|glargine|lantus',lis:'ليزينوبريل|ليسينوبريل|lisinopril|zestril',los:'لوسارتان|losartan|cozaar',amlo:'املوديبين|نورفاسك|amlodipine|norvasc',spiro:'سبيرونولاكتون|الداكتون|spironolactone|aldactone',furo:'فوروسيميد|لازكس|furosemide|lasix',hctz:'هيدروكلوروثيازيد|hydrochlorothiazide|hctz',ator:'اتورفاستاتين|ليبيتور|atorvastatin|lipitor',simv:'سيمفاستاتين|زوكور|simvastatin|zocor',prav:'برافاستاتين|pravastatin',clar:'كلاريثرومايسين|كلاريثروميسين|كلاسيد|clarithromycin|klacid|biaxin',azi:'ازيثرومايسين|ازيثروميسين|زيثروماكس|azithromycin|zithromax',amox:'اموكسيسيلين|اموكسيل|amoxicillin|amoxil',cipro:'سيبروفلوكساسين|سيبرو|ciprofloxacin|cipro',smx:'كوتريموكسازول|سبترين|باكتريم|co-trimoxazole|cotrimoxazole|bactrim|septrin',omep:'اوميبرازول|omeprazole',panto:'بانتوبرازول|pantoprazole',gaba:'جابابنتين|غابابنتين|gabapentin',tram:'ترامادول|tramadol',sert:'سيرترالين|sertraline',dig:'ديجوكسين|ديغوكسين|digoxin',amio:'اميودارون|amiodarone',prop:'بروبرانولول|اندرال|propranolol|inderal',allo:'الوبيورينول|allopurinol',pred:'بريدنيزولون|prednisolone',lact:'لاكتولوز|lactulose',rifx:'ريفاكسيمين|rifaximin',kcl:'كلوريد البوتاسيوم|مكمل البوتاسيوم|مكملات البوتاسيوم|potassium chloride|kcl'};
+const norm=s=>String(s||'').toLowerCase().replace(/[ً-ٰٟـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
+const ALIAS=Object.entries(AR).filter(([id])=>byId[id]).map(([id,s])=>[id,s.split('|').map(norm)]);
+const findDrugs=q=>{const n=norm(q);return ALIAS.map(([id,a])=>[id,Math.min(...a.map(w=>{const i=n.indexOf(w);return i<0?1e9:i}))]).filter(x=>x[1]<1e9).sort((a,b)=>a[1]-b[1]).map(x=>x[0])};
+const INT={alt:/بديل|بدائل|استبدال|استبدل|بدلا|alternative|instead|switch/,labs:/فحص|فحوص|تحليل|تحاليل|ناقص|مخبري|مختبر|\blabs?\b/,pt:/بسيط|تعليمات|للمريض|ارشادات|patient/,ix:/تعارض|تداخل|تفاعل|الجمع|يجمع|interaction/,dose:/جرع|كم اعطي|\bdos(e|es|ing)\b|\bmg\b/,sum:/لخص|ملخص|summary/};
+const ORE={kid:/كلي|كلوي|egfr|crcl|كرياتينين|creatinine|renal|kidney/,liv:/كبد|تشمع|\balt\b|\bast\b|liver|hepat/,hrt:/قلب|ضغط|بوتاسيوم|نظم|\bqt\b|heart|potassium/,bld:/نزيف|سيوله|تخثر|مميع|\binr\b|bleed|anticoag/};
+const OVAL={kid:p=>`eGFR ${p.egfr??'غير متوفر'} (${stage(p.egfr)})، CrCl ≈ ${p.crcl??'—'} mL/min`,liv:p=>`ALT ${p.alt??'غير متوفر'}${p.c.has('cirr')?'، تشمّع كبدي':''}`,hrt:p=>`K⁺ ${p.k??'غير متوفر'}`,bld:p=>`INR ${p.inr??'غير متوفر'}`};
+function localAnswer(q){
+  const R=LAST,n=norm(q),ids=findDrugs(q).slice(0,3),orgs=ORG.map(o=>o[0]).filter(o=>ORE[o].test(n)),it={},out=[],acts=[],seen=new Set(),shown=new Set();
+  for(const k in INT)it[k]=INT[k].test(n);
+  const onB=id=>S.drugs.some(x=>x.id===id);
+  const line=x=>`- [${x.l===2?'خطر':'حذر'}] **${x.t}**: ${x.m} (${x.r})`;
+  const act=(a,label)=>{const k=JSON.stringify(a);if(!seen.has(k)){seen.add(k);acts.push({...a,label})}};
+  const actFor=x=>{if(!x.tgt||!x.alt||!byId[x.alt])return;const t=x.tgt.id;
+    if(onB(t))act({sw:t,to:x.alt},`استبدل ${byId[t].n} بـ ${byId[x.alt].n}`);else if(!onB(x.alt))act({add:x.alt},`أضف ${byId[x.alt].n} بدلاً من ${byId[t].n}`)};
+  if(ids.length){
+    const extra=ids.filter(id=>!onB(id)),RR=extra.length?compute(S.pt,[...S.drugs,...extra.map(id=>({id,cur:0}))],false):R;
+    if(ids.length>1){const both=RR.alerts.filter(a=>a.kind==='ix'&&ids.filter(id=>a.ids.includes(id)).length>1);
+      out.push(`### ${ids.map(id=>byId[id].n).join(' مع ')}`);
+      if(both.length)for(const x of both){shown.add(x.t+x.m);out.push(`- **${SEV[x.sev]}**: ${x.m} (${x.r})`);actFor(x)}
+      else out.push('- لا تعارض مسجّل بينها في القواعد المدمجة.')}
+    for(const id of ids){const d=byId[id],cur=S.drugs.find(x=>x.id===id),item=RR.items.find(i=>i.x.id===id),all=RR.alerts.filter(a=>a.ids.includes(id));
+      if(!item)continue;
+      out.push(`### ${d.n} ${cur?`(${cur.cur?'دواء حالي':'مقترح'} على اللوحة)`:'(ليس على اللوحة: تقييم لو أُضيف)'}`);
+      if(!cur)out.push(`- **الحكم لهذا المريض:** ${item.lv===2?'غير مناسب حالياً، يوجد خطر':item.lv===1?'ممكن بحذر ومتابعة':'لا موانع ظاهرة في القواعد المدمجة'}`);
+      out.push(item.pend?`- **الجرعة:** ${item.dose}`:`- **الجرعة لهذا المريض:** ${item.dose}${item.adj?` (معدّلة، والقياسية ${d.d})`:''}${item.ref?` · ${item.ref}`:''}`);
+      if(item.basis)out.push(`- الأساس: ${item.basis}`);
+      for(const x of all.filter(a=>!shown.has(a.t+a.m)).slice(0,5)){shown.add(x.t+x.m);out.push(line(x));actFor(x)}
+      if(!all.length)out.push('- لا تعارضات أو تحذيرات عضوية له مع الخطة الحالية.');
+      if(it.alt){const alts=[...new Set(all.filter(x=>x.alt&&x.tgt&&x.tgt.id===id&&byId[x.alt]).map(x=>byId[x.alt].n))];out.push(alts.length?`- **البديل الأنسب:** ${alts.join('، ')}`:'- لا بديل تلقائي في القواعد المدمجة، والاختيار يعتمد على الاستطباب.')}
+      const ms=item.pend?[]:RR.miss.filter(m=>m.for.includes(d.n));if(ms.length)out.push(`- يُستحسن فحص: ${ms.map(m=>m.lab).join('، ')}`);
+      if(it.pt&&TIP[id])out.push(`- للمريض: ${TIP[id]}`);
+      if(!cur&&item.lv<2)act({add:id},`أضف ${d.n} للخطة`)}
+  }else{
+    if(it.alt){const u=new Set(),a=R.alerts.filter(x=>x.alt&&x.tgt&&byId[x.alt]&&(!orgs.length||orgs.includes(x.o))).filter(x=>{const k=x.tgt.id+x.alt;if(u.has(k))return false;u.add(k);return true});
+      out.push(`### البدائل الأنسب${orgs.length?` (${orgs.map(o=>ONAME[o]).join('، ')})`:''}`);
+      if(a.length)for(const x of a){out.push(`- استبدل **${byId[x.tgt.id].n}** بـ **${byId[x.alt].n}**: ${x.m} (${x.r})`);actFor(x)}
+      else out.push(`- لا تحذيرات${orgs.length?' في هذا العضو':''} تستدعي الاستبدال حالياً.`);
+      for(const o of orgs)out.push(`- مؤشر ${ONAME[o]} الآن: **${LV[R.G[o].l]}**، ${OVAL[o](R.p)}`)}
+    if(it.ix){const a=R.alerts.filter(x=>x.kind==='ix');out.push('### التعارضات حسب الخطورة');
+      if(a.length)for(const x of a.slice(0,5)){const fix=x.alt&&x.tgt&&byId[x.alt]?` الحل: استبدال ${byId[x.tgt.id].n} بـ ${byId[x.alt].n}.`:x.l===2?' الحل: لا بديل تلقائي، راجع ضرورة الجمع حسب الاستطباب وراقب عن قرب.':'';out.push(`- **${x.t}** (${SEV[x.sev]}): ${x.m}.${fix} (${x.r})`);actFor(x)}
+      else out.push('- لا تعارضات بين أدوية الخطة الحالية.')}
+    if(it.dose){out.push('### الجرعات المحسوبة لهذا المريض',...(R.items.length?R.items.map(i=>`- **${i.d.n}**: ${i.dose}${i.adj?` (معدّلة، والقياسية ${i.d.d})`:''}`):['- لا أدوية على اللوحة.']))}
+    if(it.labs){out.push('### الفحوص الناقصة',...(R.miss.length?R.miss.map(m=>`- **${m.lab}**: مطلوب لـ ${m.for.join('، ')}`):['- لا فحوص حرجة ناقصة للأدوية الحالية.']))}
+    if(it.pt){out.push('### تعليمات مبسّطة للمريض',...(R.items.length?R.items.map(i=>`- **${i.d.n}**: ${i.pend?'ينتظر نتيجة تحليل قبل تحديد الجرعة':i.dose}. ${TIP[i.d.id]||'خذه بانتظام كما وصفه الطبيب.'}`):['- لا أدوية على اللوحة.']),'- راجع الطبيب فوراً عند نزيف أو دوخة شديدة أو قلة البول.')}
+    if(!it.alt)for(const o of orgs){const g=R.G[o];out.push(`### ${ONAME[o]}: ${LV[g.l]}`,`- ${OVAL[o](R.p)}`,`- ${g.m}`);for(const x of R.alerts.filter(x=>x.o===o&&`${x.t}: ${x.m}`!==g.m).slice(0,4)){out.push(line(x));actFor(x)}}
+    if(!out.length){const a=R.alerts.slice(0,5);out.push('### ملخص الحالة',`- ${R.p.age} سنة، eGFR ${R.p.egfr??'غير متوفر'}، ${R.items.length} أدوية على اللوحة.`,...(a.length?a.map(x=>{actFor(x);return line(x)}):['- لا تعارضات ظاهرة.']));
+      if(!it.sum)out.push('','لم أتعرّف على طلب محدد في السؤال، فهذا ملخص الحالة. اسألني عن: جرعة دواء بالاسم، هل يناسب دواء جديد هذا المريض، التعارض بين دواءين، البدائل، الفحوص الناقصة، حالة الكلى أو الكبد أو القلب أو النزيف، أو تعليمات المريض.')}
+  }
+  return{text:out.join('\n'),acts}}
+const actsHTML=a=>a.length?`<div class="cacts">${a.slice(0,4).map(x=>`<button type="button" class="cact" ${x.sw?`data-sw="${x.sw}" data-to="${x.to}"`:`data-add="${x.add}"`}>${esc(x.label)}</button>`).join('')}</div>`:'';
+
+/* ================= shared AI chat engine (Claude, with a built-in fallback) ================= */
+function makeChat(o){const H=[];let busy=false,ctl=null;
+  const scroll=()=>{o.box.scrollTop=o.box.scrollHeight};
+  const add=(cls,txt)=>{if(o.intro)o.intro.hidden=true;const d=document.createElement('div');d.className='msg '+cls;d.textContent=txt;o.box.append(d);scroll();return d};
+  const setBusy=(on,stop)=>{busy=on;o.btn.textContent=on&&stop?'إيقاف':'إرسال';o.btn.classList.toggle('stop',!!(on&&stop));o.btn.disabled=!!(on&&!stop)};
+  async function send(q){q=String(q||'').trim();if(!q||busy)return;setBusy(true,false);add('user',q);if(o.input.value.trim()===q)o.input.value='';
+    const b=add('bot wait','يفكّر…');let tick;
+    const local=pre=>{let h;try{h=o.local(q)}catch(err){console.error(err);h='<p>تعذّر توليد إجابة لهذا السؤال.</p>'}b.classList.remove('wait');b.innerHTML=pre+h};
+    try{
+      if(smpState==='checking'){b.textContent='جارٍ الاتصال بـ Claude…';await smpReady}
+      if(!SMP){local(`<p class="src">${o.localNote} · Claude غير متاح في هذا العرض</p>`);return}
+      ctl=new AbortController();setBusy(true,true);const t0=Date.now();
+      tick=setInterval(()=>{if(b.classList.contains('wait'))b.textContent=`Claude يفكّر… ${Math.round((Date.now()-t0)/1000)} ث`},1000);
+      const turn=`${o.sys}\n\n${o.ctx?o.ctx()+'\n\n':''}${o.label}:\n${q}`;
+      const r=await SMP([...H.slice(-10),{role:'user',content:turn}],{modelTier:S.tier,cache:false,signal:ctl.signal,onText:({text:t})=>{b.classList.remove('wait');b.textContent=t;scroll()}});
+      const text=String(r&&r.text||'');b.classList.remove('wait');b.innerHTML=md(text)+(r&&r.truncated?'<p class="src">انقطعت الإجابة لطولها، اطلب جزءاً أصغر.</p>':'');
+      H.push({role:'user',content:q},{role:'assistant',content:text})}
+    catch(e){const m=errMsg(e);b.classList.remove('wait');
+      if(e&&e.text)b.innerHTML=md(e.text)+`<p class="src">${esc(m)}</p>`;
+      else if(e&&e.code==='cancelled')b.innerHTML=`<p class="src">${esc(m)}</p>`;
+      else local(`<p class="err">تعذّر الحصول على إجابة Claude: ${esc(m)}</p><p class="src">إجابة بديلة: ${o.localNote}</p>`)}
+    finally{clearInterval(tick);ctl=null;setBusy(false);scroll()}}
+  o.form.addEventListener('submit',e=>{e.preventDefault();if(busy){if(ctl)ctl.abort();return}send(o.input.value)});
+  o.input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!busy)send(o.input.value)}});
+  return{send}}
+
+/* NABD general health assistant */
+const gchat=makeChat({box:$('#gbox'),input:$('#gin'),form:$('#gform'),btn:$('#gsend'),sys:NABD_SYS,label:'سؤال المستخدم',localNote:'رد توعوي مبرمج',
+  local:q=>{const r=REPLIES.find(x=>x[0].test(q));return`<p>${esc(r?r[1]:REPLY_DEFAULT)}</p>`}});
+$('#gqk').addEventListener('click',e=>{const b=e.target.closest('[data-ask]');if(b)gchat.send(b.dataset.ask)});
+
+/* MedSim clinical assistant (reads the board) */
+const cchat=makeChat({box:$('#msgs'),input:$('#cq'),form:$('#cf'),btn:$('#cs'),intro:$('#intro'),sys:CHAT_SYS,ctx:ctxText,label:'سؤال الطبيب',localNote:'محرك القواعد المدمج',
+  local:q=>{const A=localAnswer(q);return md(A.text)+actsHTML(A.acts)}});
+$('#qk').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)cchat.send(b.dataset.q)});
+$('#msgs').addEventListener('click',e=>{const b=e.target.closest('.cact');if(b)setTimeout(()=>{b.disabled=true},0)});
+function openChat(o){const d=$('#drawer');d.classList.toggle('open',o);d.setAttribute('aria-hidden',String(!o));if(o)setTimeout(()=>$('#cq').focus(),250)}
+function updFab(){const show=$('#medsim').classList.contains('active')&&!$('#msBoard').hidden;$('#fab').hidden=!show;if(!show)openChat(false)}
+$('#fab').addEventListener('click',()=>openChat(!$('#drawer').classList.contains('open')));
+$('#chX').addEventListener('click',()=>openChat(false));
+
+/* ---------- AI engine status + settings ---------- */
+function renderEngine(){const on=smpState==='ready',chk=smpState==='checking';
+  $('#eng').classList.toggle('on',on);$('#engT').textContent=on?'Claude متصل':chk?'جارٍ التحقق من Claude…':'وضع محلي: دون Claude';
+  $('#est').classList.toggle('on',on);$('#estT').textContent=on?`Claude متاح للمساعدين والمراجعة المعمّقة (المستوى: ${TIERS[S.tier]})`:chk?'جارٍ التحقق…':'Claude غير متاح في هذا العرض. تعمل المنصة بالردود المبرمجة ومحرك القواعد المدمج.';
+  $('#aiB').title=on?'':'يتطلب فتح المنصة داخل claude.ai';
+  $('#gTag').textContent=on?'يعمل بـ Claude':chk?'جارٍ الاتصال…':'ردود مبرمجة';
+  $('#gnote').textContent=on?'يعمل المساعد بنموذج Claude من Anthropic، وتُرسل أسئلتك إليه للإجابة. معلومات تثقيفية عامة فقط، وليست تشخيصًا أو علاجًا.':chk?'جارٍ الاتصال بـ Claude…':'Claude غير متاح في هذا العرض، فيجيب المساعد بردود توعوية مبرمجة. افتح المنصة داخل claude.ai لتفعيل الذكاء الاصطناعي.';
+  $('#intro').textContent=smpState==='off'?'Claude غير متاح في هذا العرض، فيجيب محرك القواعد المدمج من بيانات اللوحة. اسأل عن: جرعة دواء بالاسم، هل يناسب دواء جديد هذا المريض، التعارض بين دواءين، البدائل، الفحوص الناقصة، حالة الكلى أو الكبد أو القلب أو النزيف، أو تعليمات المريض.':'يقرأ المساعد بيانات المريض والأدوية والتنبيهات الظاهرة على اللوحة تلقائياً، فاسأل مباشرة دون إعادة شرح الحالة.';
+  renderCtx()}
+function renderCtx(){if(!LAST)return;const red=LAST.alerts.filter(a=>a.l===2).length;$('#chCtx').textContent=`يقرأ: ${LAST.items.length} أدوية · ${red} تنبيه خطر · ${LAST.miss.length} فحص ناقص · ${smpState==='ready'?'Claude':smpState==='checking'?'جارٍ الاتصال…':'القواعد المدمجة'}`}
+const openSet=()=>{$('#set').hidden=false;$('#tier').value=S.tier;$('#tres').textContent='';renderEngine();$('#setX').focus()};
+$('#eng').addEventListener('click',openSet);
+$('#setX').addEventListener('click',()=>{$('#set').hidden=true});
+$('#set').addEventListener('click',e=>{if(e.target.id==='set')$('#set').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#set').hidden=true;openChat(false)}});
+$('#tier').addEventListener('change',e=>{S.tier=e.target.value;save();renderEngine()});
+$('#test').addEventListener('click',async()=>{const o=$('#tres');if(smpState==='checking')await smpReady;if(!SMP){o.textContent='Claude غير متاح هنا. افتح المنصة داخل claude.ai.';return}o.textContent='جارٍ الاختبار…';
+  try{const r=await SMP('أجب بكلمة واحدة فقط: متصل',{modelTier:S.tier,cache:false});o.textContent=`تم الاتصال بنجاح (${TIERS[S.tier]}): ${String(r.text||'').trim().slice(0,30)}`}catch(e){o.textContent='فشل الاتصال: '+errMsg(e)}});
+$('#wipe').addEventListener('click',()=>{for(const k of['ms_users','ms_session','ms_board','nabd_rem','nabd_well'])st.del(k);location.reload()});
+
+/* ---------- refresh ---------- */
+function refresh(){LAST=compute();renderGauges(LAST.G);renderPlan(LAST);renderAlerts(LAST);renderMiss(LAST);renderAI(LAST);renderSug();renderCases();renderCtx();save()}
+
+/* ---------- MedSim sign-in (local demo accounts) ---------- */
+let mode='in';
+async function hashPw(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('medsim:'+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return'f'+h}}
+$('#lf .tabs').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;document.querySelectorAll('#lf .tab').forEach(t=>t.classList.toggle('on',t===b));$('#upf').hidden=mode!=='up';$('#lsub').textContent=mode==='up'?'إنشاء الحساب':'دخول';$('#lpw').autocomplete=mode==='up'?'new-password':'current-password';$('#lerr').textContent=''});
+$('#lf').addEventListener('submit',async e=>{e.preventDefault();const em=$('#lem').value.trim().toLowerCase(),pw=$('#lpw').value,err=m=>{$('#lerr').textContent=m};
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return err('أدخل بريداً إلكترونياً صحيحاً');if(pw.length<6)return err('كلمة المرور 6 أحرف على الأقل');
+  const Us=st.get('ms_users',{}),h=await hashPw(pw);
+  if(mode==='up'){const n=$('#lname').value.trim();if(!n)return err('أدخل اسم الطبيب');if(Us[em])return err('هذا البريد مسجّل، سجّل الدخول');Us[em]={name:n,spec:$('#lspec').value,lic:$('#llic').value.trim(),h};st.set('ms_users',Us);login({email:em,name:n,spec:Us[em].spec})}
+  else{const u=Us[em];if(!u||u.h!==h)return err('البريد أو كلمة المرور غير صحيحة');login({email:em,name:u.name,spec:u.spec})}});
+$('#demo').addEventListener('click',()=>login({email:'demo@medsim.app',name:'د. ليلى حداد',spec:'طب باطني · حساب تجريبي'}));
+$('#out').addEventListener('click',()=>{st.del('ms_session');openChat(false);showGate()});
+function login(s){st.set('ms_session',s);showBoard(s)}
+function showGate(){$('#msBoard').hidden=true;$('#msGate').hidden=false;$('#lpw').value='';$('#lf .tab[data-m=in]').click();updFab()}
+function showBoard(s){$('#msGate').hidden=true;$('#msBoard').hidden=false;$('#docN').textContent=s.name;$('#docS').textContent=s.spec;renderPatient();refresh();updFab()}
+
+/* ================= boot ================= */
+{const b=st.get('ms_board',null);
+  if(b&&b.pt&&Array.isArray(b.drugs)){S.pt=b.pt;S.drugs=b.drugs.filter(d=>byId[d.id]);S.caseKey=b.caseKey||'';S.tier=b.tier||'default'}
+  else{const c=CASES[0];S.pt=JSON.parse(JSON.stringify(c.pt));S.drugs=c.drugs.map(d=>({...d}));S.caseKey=c.key}}
+renderPatient();refresh();
+{const s=st.get('ms_session',null);if(s&&s.name)showBoard(s);else showGate()}
+loadWell();renderRem();
+showTab(location.hash.slice(1)||'home',false);
+renderEngine();
+{const n=REM.filter(r=>r.date&&r.date<=todayKey()).length;if(n)setTimeout(()=>toast(`تذكيرات مستحقة: ${n}`),900)}
+const smpReady=(async()=>{try{const c=window.claude;SMP=c&&typeof c.use==='function'?await c.use('sample'):null}catch(e){SMP=null}smpState=SMP?'ready':'off';renderEngine()})();
+}
+</script>
+</body>
+</html>
